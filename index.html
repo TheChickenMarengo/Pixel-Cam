@@ -84,7 +84,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .gname{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .grid,#filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .grid button,#filters button{white-space:nowrap;flex:0 0 calc(33.333% - 6px);padding:10px 4px;text-align:center}
-#pals button.fav{display:none} /* pinned styles live in the bar */
+#pals button.fav::before{content:'★ ';color:#f5e800}
 #favBar button.fav::before{content:'★ ';color:#f5e800}
 #closeStyles{min-width:140px}
 #adjust{display:flex;flex-direction:column;gap:10px}
@@ -1655,7 +1655,7 @@ startWorker();
 function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr'; }
 const VEC_LONG = 720; // the long side of the drawn picture, in pixels
 const VEC_ALPHA = [0.35, 0.55, 0.78, 1]; // four brightness levels, so lines can be stroked in a few batches
-const vecCv = document.createElement('canvas');
+const vecCv = document.createElement('canvas'), vecBuf = document.createElement('canvas'); // vecBuf keeps the unfiltered picture so trails do not re-filter
 let vecLast = 0;
 // 3x3 box blur, in place
 function vecBlur(a, w, h) {
@@ -1857,8 +1857,17 @@ function vecStroke(ctx, map, wd) {
   ctx.globalAlpha = 1;
 }
 function vecFrame(src, sw, sh) {
+  if (!vecDraw(src, sw, sh)) return;
+  if (view.width !== vecBuf.width || view.height !== vecBuf.height) { view.width = vecBuf.width; view.height = vecBuf.height; fit(); }
+  if (filterLut) {
+    const im = vecBuf.getContext('2d').getImageData(0, 0, view.width, view.height);
+    applyFilter(im.data, filterLut, filterRgb);
+    vctx.putImageData(im, 0, 0);
+  } else { vctx.globalCompositeOperation = 'copy'; vctx.drawImage(vecBuf, 0, 0); vctx.globalCompositeOperation = 'source-over'; }
+}
+function vecDraw(src, sw, sh) {
   const now = frozen ? frozenNow : performance.now();
-  if (!frozen && now - vecLast < 28) return; // about 30 frames a second is plenty for tracing
+  if (!frozen && now - vecLast < 28) return false; // about 30 frames a second is plenty for tracing
   vecLast = now;
   const tick = Math.floor(now / 60);
   const crop = cropFor(sw, sh), ratio = crop.ratio;
@@ -1877,7 +1886,8 @@ function vecFrame(src, sw, sh) {
   for (let i = 0, p = 0; p < L.length; p++, i += 4) L[p] = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
   vecBlur(L, gw, gh);
   if (pal === 'vecw') vecBlur(L, gw, gh); // rounder blobs for the shapes
-  if (view.width !== VW || view.height !== VH) { view.width = VW; view.height = VH; fit(); }
+  if (vecBuf.width !== VW || vecBuf.height !== VH) { vecBuf.width = VW; vecBuf.height = VH; }
+  const vctx = vecBuf.getContext('2d');
   const sx = VW / gw, sy = VH / gh;
   const sens = +vsensEl.value, wd = 1 + 3.2 * +vwtEl.value, flick = +vflEl.value, trail = +vtrEl.value;
   // Live pictures leave a fading trail; a photo and the ridge lines (which hide each other) start clean
@@ -1910,7 +1920,7 @@ function vecFrame(src, sw, sh) {
       vecStroke(vctx, batch, wd);
     }
     vctx.globalCompositeOperation = 'source-over';
-    return;
+    return true;
   }
   const lines = pal === 'vec' ? vecEdgeLines(L, gw, gh, sens) : vecWire(L, gw, gh, sens);
   const batches = new Map();
@@ -1934,6 +1944,7 @@ function vecFrame(src, sw, sh) {
   for (const e of dots.values()) { vctx.fillStyle = vecRgb(e.c); vctx.fill(e.p); }
   vctx.globalAlpha = 1;
   vctx.globalCompositeOperation = 'source-over';
+  return true;
 }
 
 // Draws one processed frame of the live camera, the frozen photo or the review clip into the view
@@ -2319,8 +2330,6 @@ function renderFavBar() {
 function applyFavs() {
   const btns = [...palRow.querySelectorAll('button')];
   btns.forEach(b => b.classList.toggle('fav', favs.has(b.dataset.pal)));
-  // A group with every style pinned has nothing left to show in the drawer
-  palRow.querySelectorAll('.group').forEach(g => { g.hidden = !g.querySelector('button:not(.fav)'); });
   renderFavBar();
 }
 palRow.querySelectorAll('button').forEach(attachHold);
