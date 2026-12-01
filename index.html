@@ -1680,7 +1680,7 @@ function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr'; }
 const VEC_LONG = 720; // the long side of the drawn picture, in pixels
 const VEC_ALPHA = [0.35, 0.55, 0.78, 1]; // four brightness levels, so lines can be stroked in a few batches
 const vecCv = document.createElement('canvas'), vecBuf = document.createElement('canvas'); // vecBuf keeps the unfiltered picture so trails do not re-filter
-let vecLast = 0;
+let vecLast = 0, vecTraceAt = 0, vecTick = -1, vecCache = null; // vecCache keeps the last trace so lines can be redrawn without tracing again
 // 3x3 box blur, in place
 function vecBlur(a, w, h) {
   const t = new Float32Array(a.length);
@@ -1871,11 +1871,11 @@ function vecDot(map, col, x, y) {
 }
 const vecRgb = c => 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
 // The beam: a soft wide halo under a thin bright core, added to what is already there so crossings glow brighter
-function vecStroke(ctx, map, wd) {
+function vecStroke(ctx, map, wd, halo = true) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const e of map.values()) {
     ctx.strokeStyle = vecRgb(e.c);
-    ctx.globalAlpha = VEC_ALPHA[e.l] * vecStr * 0.22; ctx.lineWidth = wd * 3.6; ctx.stroke(e.p);
+    if (halo) { ctx.globalAlpha = VEC_ALPHA[e.l] * vecStr * 0.22; ctx.lineWidth = wd * 3.6; ctx.stroke(e.p); }
     ctx.globalAlpha = VEC_ALPHA[e.l] * vecStr; ctx.lineWidth = wd; ctx.stroke(e.p);
   }
   ctx.globalAlpha = 1;
@@ -1904,10 +1904,14 @@ function vecOutRender() {
 }
 function vecFrame(src, sw, sh) {
   const now = frozen ? frozenNow : performance.now();
-  if (!frozen && now - vecLast < 28) return; // about 30 frames a second is plenty for tracing
-  vecLast = now;
-  if (vecBase) vecBaseRender();
-  if (!vecDraw(src, sw, sh)) return;
+  if (!frozen && now - vecLast < 28) return; // the beam is redrawn about 30 times a second
+  // The picture is traced (and the base style drawn) only about 15 times a second live; between traces the same lines are redrawn
+  const traceDue = frozen || !vecCache || now - vecTraceAt >= 66, tick = Math.floor(now / 60);
+  // Nothing new to show: no new trace, the wobble has not stepped and there is no trail to fade
+  if (!traceDue && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
+  vecLast = now; vecTick = tick;
+  if (traceDue) { vecTraceAt = now; if (vecBase) vecBaseRender(); }
+  if (!vecDraw(src, sw, sh, traceDue)) return;
   if (vecOut) { vecOutRender(); return; }
   if (view.width !== vecBuf.width || view.height !== vecBuf.height) { view.width = vecBuf.width; view.height = vecBuf.height; fit(); }
   if (filterLut) {
@@ -1916,26 +1920,34 @@ function vecFrame(src, sw, sh) {
     vctx.putImageData(im, 0, 0);
   } else { vctx.globalCompositeOperation = 'copy'; vctx.drawImage(vecBuf, 0, 0); vctx.globalCompositeOperation = 'source-over'; }
 }
-function vecDraw(src, sw, sh) {
+function vecDraw(src, sw, sh, trace) {
   const now = frozen ? frozenNow : performance.now();
   vecStr = +vlsEl.value;
   const tick = Math.floor(now / 60);
   const crop = cropFor(sw, sh), ratio = crop.ratio;
   const VW = ratio >= 1 ? VEC_LONG : Math.round(VEC_LONG * ratio), VH = ratio >= 1 ? Math.round(VEC_LONG / ratio) : VEC_LONG;
   const cols = +res.value;
-  const gw = pal === 'vecw' ? cols : cols * 2, gh = Math.max(8, Math.round(gw / ratio));
-  sized(vecCv, gw, gh);
-  const sctx = vecCv.getContext('2d', {willReadFrequently: true});
-  sctx.save();
-  if (facing === 'user') { sctx.translate(gw, 0); sctx.scale(-1, 1); }
-  sctx.drawImage(src, crop.sx, crop.sy, crop.cw, crop.ch, 0, 0, gw, gh);
-  sctx.restore();
-  const data = sctx.getImageData(0, 0, gw, gh).data;
-  adjust(data);
-  const L = new Float32Array(gw * gh);
-  for (let i = 0, p = 0; p < L.length; p++, i += 4) L[p] = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-  vecBlur(L, gw, gh);
-  if (pal === 'vecw') vecBlur(L, gw, gh); // rounder blobs for the shapes
+  // Live, the picture is traced on a smaller grid (the lines are scaled up to the drawn size anyway); photos use the full grid
+  const sc = frozen ? 1 : pal === 'vecr' ? 0.75 : 0.65;
+  const gw = Math.max(48, Math.round((pal === 'vecw' ? cols : cols * 2) * sc)), gh = Math.max(8, Math.round(gw / ratio));
+  let C = vecCache;
+  if (trace || !C || C.pal !== pal || C.gw !== gw || C.gh !== gh) {
+    sized(vecCv, gw, gh);
+    const sctx = vecCv.getContext('2d', {willReadFrequently: true});
+    sctx.save();
+    if (facing === 'user') { sctx.translate(gw, 0); sctx.scale(-1, 1); }
+    sctx.drawImage(src, crop.sx, crop.sy, crop.cw, crop.ch, 0, 0, gw, gh);
+    sctx.restore();
+    const data = sctx.getImageData(0, 0, gw, gh).data;
+    adjust(data);
+    const L = new Float32Array(gw * gh);
+    for (let i = 0, p = 0; p < L.length; p++, i += 4) L[p] = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+    vecBlur(L, gw, gh);
+    if (pal === 'vecw') vecBlur(L, gw, gh); // rounder blobs for the shapes
+    const sensT = +vsensEl.value;
+    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : null};
+  }
+  const data = C.data, L = C.L;
   if (vecBuf.width !== VW || vecBuf.height !== VH) { vecBuf.width = VW; vecBuf.height = VH; }
   const vctx = vecBuf.getContext('2d');
   const sx = VW / gw, sy = VH / gh;
@@ -1965,18 +1977,27 @@ function vecDraw(src, sw, sh) {
       }
       vctx.globalCompositeOperation = 'source-over'; vctx.fillStyle = '#000';
       vctx.beginPath(); vctx.moveTo(0, VH);
-      for (let j = 0; j < gw; j++) vctx.lineTo(xs[j], ys[j]);
+      let top = VH;
+      for (let j = 0; j < gw; j++) { vctx.lineTo(xs[j], ys[j]); if (ys[j] < top) top = ys[j]; }
       vctx.lineTo(VW, VH); vctx.closePath();
-      if (vecBase) { vctx.save(); vctx.clip(); vctx.drawImage(baseCv, 0, 0, VW, VH); vctx.restore(); } else vctx.fill(); // a nearer row hides the base behind it too
-      const batch = new Map();
-      for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
+      if (vecBase) {
+        // A nearer row hides what is behind it, the base included. Only the band between its highest point and its own level can hold older lines, so only that is redrawn
+        const y0 = Math.max(0, Math.floor(top) - 4), y1 = Math.min(VH, Math.ceil(yb) + 4), k = baseCv.height / VH;
+        vctx.save(); vctx.clip(); vctx.drawImage(baseCv, 0, y0 * k, baseCv.width, (y1 - y0) * k, 0, y0, VW, y1 - y0); vctx.restore();
+      } else vctx.fill();
+      const batch = new Map(), fixed = VEC_LINE[vecCol];
+      if (fixed) { // one colour: the row is a single unbroken line, which is far cheaper than a path of separate segments
+        const rp = new Path2D(); rp.moveTo(xs[0], ys[0]);
+        for (let j = 1; j < gw; j++) rp.lineTo(xs[j], ys[j]);
+        batch.set(0, {p: rp, c: fixed, l: lvl});
+      } else for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
       vctx.globalCompositeOperation = 'lighter';
-      vecStroke(vctx, batch, wd);
+      vecStroke(vctx, batch, wd, false);
     }
     vctx.globalCompositeOperation = 'source-over';
     return true;
   }
-  const lines = pal === 'vec' ? vecEdgeLines(L, gw, gh, sens) : vecWire(L, gw, gh, sens);
+  const lines = C.lines;
   const batches = new Map();
   for (let li = 0; li < lines.length; li++) {
     const ln = lines[li], p = ln.p, n = p.length >> 1;
