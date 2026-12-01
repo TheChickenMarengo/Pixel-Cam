@@ -211,12 +211,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <span class="dim" id="drawerHint">Long-press a style to pin it</span>
   <div id="pals">
     <div class="group"><div class="gname">Basics</div><div class="grid"><button data-pal="original" aria-pressed="false">Original</button><button data-pal="mono" aria-pressed="false">1-bit</button><button data-pal="mono2" aria-pressed="false">1-bit Diffuse</button><button data-pal="atkinson" aria-pressed="false">1-bit Atkinson</button><button data-pal="bluen" aria-pressed="false">Blue noise</button><button data-pal="dot" aria-pressed="false">Dot matrix</button></div></div>
-    <div class="group"><div class="gname">Handhelds</div><div class="grid"><button data-pal="gameboy" aria-pressed="false">Game Boy</button><button data-pal="gbc" aria-pressed="false">GB Colour</button><button data-pal="pocket" aria-pressed="false">GB Pocket</button><button data-pal="vb" aria-pressed="false">Virtual Boy</button><button data-pal="nokia" aria-pressed="false">Nokia 3310</button><button data-pal="lynx" aria-pressed="false">Atari Lynx</button></div></div>
-    <div class="group"><div class="gname">Consoles</div><div class="grid"><button data-pal="nes" aria-pressed="false">NES</button><button data-pal="sms" aria-pressed="false">Master System</button><button data-pal="md" aria-pressed="false">Mega Drive</button><button data-pal="atari" aria-pressed="false">Atari 2600</button><button data-pal="pico8" aria-pressed="false">Pico-8</button></div></div>
+    <div class="group"><div class="gname">Handhelds</div><div class="grid"><button data-pal="gameboy" aria-pressed="false">Game Boy</button><button data-pal="gbcam" aria-pressed="false">GB Camera</button><button data-pal="gbc" aria-pressed="false">GB Colour</button><button data-pal="pocket" aria-pressed="false">GB Pocket</button><button data-pal="vb" aria-pressed="false">Virtual Boy</button><button data-pal="nokia" aria-pressed="false">Nokia 3310</button><button data-pal="lynx" aria-pressed="false">Atari Lynx</button></div></div>
+    <div class="group"><div class="gname">Consoles</div><div class="grid"><button data-pal="nes" aria-pressed="false">NES</button><button data-pal="ps1" aria-pressed="false">PlayStation</button><button data-pal="sms" aria-pressed="false">Master System</button><button data-pal="md" aria-pressed="false">Mega Drive</button><button data-pal="atari" aria-pressed="false">Atari 2600</button><button data-pal="pico8" aria-pressed="false">Pico-8</button></div></div>
     <div class="group"><div class="gname">Computers</div><div class="grid"><button data-pal="dos" aria-pressed="false">DOS</button><button data-pal="cga" aria-pressed="false">CGA</button><button data-pal="c64" aria-pressed="false">C64</button><button data-pal="c64mc" aria-pressed="false">C64 Multi</button><button data-pal="zx" aria-pressed="false">ZX Spectrum</button><button data-pal="zxr" aria-pressed="false">ZX Spectrum-R</button><button data-pal="cpc" aria-pressed="false">Amstrad CPC</button><button data-pal="amiga" aria-pressed="false">Amiga 500</button><button data-pal="st" aria-pressed="false">Atari ST</button><button data-pal="apple" aria-pressed="false">Apple II</button><button data-pal="ham" aria-pressed="false">Amiga HAM</button><button data-pal="tandy" aria-pressed="false">Tandy</button><button data-pal="bbc" aria-pressed="false">BBC Micro</button><button data-pal="msx" aria-pressed="false">MSX / Coleco</button><button data-pal="web" aria-pressed="false">Web-safe</button></div></div>
     <div class="group"><div class="gname">Webcams</div><div class="grid"><button data-pal="qcam" aria-pressed="false">QuickCam 94</button><button data-pal="msn" aria-pressed="false">MSN 160</button><button data-pal="cif" aria-pressed="false">CIF 352</button><button data-pal="qcif" aria-pressed="false">QCIF 176</button><button data-pal="mavica" aria-pressed="false">Mavica</button></div></div>
     <div class="group"><div class="gname">Vector</div><div class="grid"><button data-pal="vec" aria-pressed="false">Vector outlines</button><button data-pal="vecw" aria-pressed="false">Wire shapes</button><button data-pal="vecr" aria-pressed="false">Ridge lines</button></div></div>
-    <div class="group"><div class="gname">Screens and tape</div><div class="grid"><button data-pal="vhs" aria-pressed="false">VHS</button><button data-pal="green" aria-pressed="false">Green screen</button><button data-pal="amber" aria-pressed="false">Amber screen</button></div></div>
+    <div class="group"><div class="gname">Screens and tape</div><div class="grid"><button data-pal="vhs" aria-pressed="false">VHS</button><button data-pal="comp" aria-pressed="false">Composite TV</button><button data-pal="green" aria-pressed="false">Green screen</button><button data-pal="amber" aria-pressed="false">Amber screen</button></div></div>
     <div class="group"><div class="gname">Text</div><div class="grid"><button data-pal="ascii" aria-pressed="false">ASCII</button><button data-pal="asciic" aria-pressed="false">Colour ASCII</button><button data-pal="zzt" aria-pressed="false">ZZT</button><button data-pal="zztw" aria-pressed="false">ZZT Wide</button><button data-pal="zzr" aria-pressed="false">ZZT-R</button><button data-pal="zztwr" aria-pressed="false">ZZT Wide-R</button><button data-pal="tele" aria-pressed="false">Teletext</button><button data-pal="pet" aria-pressed="false">PETSCII</button><button data-pal="pets" aria-pressed="false">PETSCII Strict</button></div></div>
   </div>
   <div id="filters" hidden>
@@ -237,6 +237,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button data-filter="cross" aria-pressed="false">Cross process</button>
     <button data-filter="invert" aria-pressed="false">Invert</button>
     <button data-filter="posterise" aria-pressed="false">Posterise</button>
+    <button data-filter="cycle" aria-pressed="false">Palette cycle</button>
     <button data-filter="cheapcmos" aria-pressed="false">Cheap CMOS</button>
     <button data-filter="random" aria-pressed="false">Random</button>
   </div>
@@ -300,6 +301,8 @@ const PALETTES = {
   msx: {mode:'nearest', colours:['#000000','#3eb849','#74d07d','#5955e0','#8076f1','#b95e51','#65dbef','#db6559','#ff897d','#ccc35e','#ded087','#3aa241','#b766b5','#cccccc','#ffffff']},
   // QuickCam (1994): a 4-bit greyscale sensor, 16 shades, 320 px wide
   qcam: {mode:'ramp', colours:['#000000','#111111','#222222','#333333','#444444','#555555','#666666','#777777','#888888','#999999','#aaaaaa','#bbbbbb','#cccccc','#dddddd','#eeeeee','#ffffff']},
+  // Game Boy Camera: four warm greys
+  gbcam: {mode:'ramp', colours:['#101010','#5a5a52','#acaca0','#f0f0e4']},
   // Monochrome phosphor screens
   green: {mode:'ramp', colours:['#001400','#0f5a0f','#22aa22','#66ff66']},
   amber: {mode:'ramp', colours:['#140800','#663300','#cc7a00','#ffb000']}
@@ -318,6 +321,17 @@ function gradientLut(stops) {
   }
   return lut;
 }
+// ---- Palette cycling: a looping gradient whose colours slowly rotate, so the picture shimmers without anything moving ----
+const CYCLE_STOPS = ['#2a0a4a', '#c02a8a', '#ff7a2a', '#ffe040', '#40e090', '#2a90e0', '#2a0a4a'].map(hexRgb);
+function cycleLut(now) {
+  const lut = new Uint8ClampedArray(768), ph = (now / 1000 * 0.18) % 1, n = CYCLE_STOPS.length - 1;
+  for (let L = 0; L < 256; L++) {
+    const f = (((L / 255) * 2 + ph) % 1) * n, i = Math.min(n - 1, Math.floor(f)), g = f - i; // two loops across the brightness range
+    for (let k = 0; k < 3; k++) lut[L * 3 + k] = CYCLE_STOPS[i][k] + (CYCLE_STOPS[i+1][k] - CYCLE_STOPS[i][k]) * g;
+  }
+  return lut;
+}
+
 const FILTERS = {
   none: null,
   spectrum: gradientLut(['#000000', '#c020a0', '#20c8d8', '#f5e800']),
@@ -339,6 +353,7 @@ const FILTERS = {
   invert: curveLut(t => 1 - t, t => 1 - t, t => 1 - t),
   // A cheap webcam sensor: shadows crushed to black, highlights blown out early, a green-yellow cast, and a weak blue
   cheapcmos: curveLut(t => sCurve(Math.min(1, Math.max(0, (t - 0.07) / 0.79)), 0.5), t => sCurve(Math.min(1, Math.max(0, (t - 0.04) / 0.74)), 0.5), t => 0.88 * sCurve(Math.min(1, Math.max(0, (t - 0.10) / 0.85)), 0.5)),
+  cycle: cycleLut(0), // drawFrame swaps in a rotated copy on every frame
   posterise: curveLut(t => Math.round(t * 3) / 3, t => Math.round(t * 3) / 3, t => Math.round(t * 3) / 3),
   random: null // set by randomGradientLut() each time the button is tapped
 };
@@ -414,7 +429,7 @@ const ASPECTS = {original: null, '4x3': 4 / 3, '3x2': 1.5, '16x9': 16 / 9, '3x4'
 let aspectKey = (SAVED.aspect in ASPECTS) ? SAVED.aspect : 'original';
 // The part of the camera image to keep for the chosen ratio, centred
 function cropFor(sw, sh) {
-  const r = ASPECTS[aspectKey];
+  const r = pal === 'gbcam' ? 128 / 112 : ASPECTS[aspectKey]; // the Game Boy Camera only has one shape
   if (!r) return {sx: 0, sy: 0, cw: sw, ch: sh, ratio: sw / sh};
   if (sw / sh > r) { const cw = sh * r; return {sx: (sw - cw) / 2, sy: 0, cw, ch: sh, ratio: r}; }
   const ch = sw / r; return {sx: 0, sy: (sh - ch) / 2, cw: sw, ch, ratio: r};
@@ -1544,6 +1559,79 @@ function webcamParams() {
   if (!s && q <= 0) return null;
   return { q, fringe: (s && s.fringe) || 0, soft: (s && s.soft) || 0 };
 }
+// ---- PlayStation: 15-bit colour with a 4x4 dither, and the wobble of vertices snapping to whole pixels ----
+function ps1(d, w, h, at) {
+  const t = (at !== undefined ? at : performance.now()) / 1000;
+  const s = new Uint8ClampedArray(d);
+  const amp = 0.7 + w / 300; // a little more swing on a bigger picture
+  const rowSin = new Float32Array(h), colSin = new Float32Array(w), colSin2 = new Float32Array(w);
+  for (let y = 0; y < h; y++) rowSin[y] = Math.sin(y * 0.21 + t * 2.4) * amp * 0.8;
+  for (let x = 0; x < w; x++) { colSin[x] = Math.sin(x * 0.07 - t * 1.3) * amp * 0.5; colSin2[x] = Math.sin(x * 0.17 + t * 1.9) * amp * 0.8; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    // Each pixel is taken from a whole-pixel offset position, so edges swim and snap instead of sliding smoothly
+    const sx = Math.min(w - 1, Math.max(0, x + Math.round(rowSin[y] + colSin[x])));
+    const sy = Math.min(h - 1, Math.max(0, y + Math.round(colSin2[x])));
+    const j = (sy * w + sx) * 4, i = (y * w + x) * 4;
+    const off = dither ? (BAYER[((y & 3) << 2) | (x & 3)] - 7.5) * 0.5 : 0;
+    for (let k = 0; k < 3; k++) {
+      const v = Math.min(255, Math.max(0, (s[j+k] - 128) * 1.1 + 128 + off));
+      const q = v >> 3; // 5 bits a channel, as the console stored it
+      d[i+k] = (q << 3) | (q >> 2);
+    }
+    d[i+3] = 255;
+  }
+}
+// ---- Game Boy Camera: sharpened, contrasty, four shades, 128 px wide ----
+function gbcam(d, w, h) {
+  const s = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, xl = i - (x ? 4 : 0), xr = i + (x < w - 1 ? 4 : 0), yu = i - (y ? w * 4 : 0), yd = i + (y < h - 1 ? w * 4 : 0);
+    for (let k = 0; k < 3; k++) {
+      const c = s[i+k], edge = c - (s[xl+k] + s[xr+k] + s[yu+k] + s[yd+k]) / 4; // how much brighter than its neighbours
+      d[i+k] = Math.min(255, Math.max(0, (c + edge * 0.9 - 128) * 1.2 + 128));
+    }
+  }
+  quantise(d, w, h);
+}
+// Box blur along each row, in place (running sum, edges clamped)
+function boxRow(A, w, h, r) {
+  const t = new Float32Array(w), k = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    for (let x = 0; x < w; x++) t[x] = A[o + x];
+    let s = 0;
+    for (let i = -r; i <= r; i++) s += t[Math.min(w - 1, Math.max(0, i))];
+    for (let x = 0; x < w; x++) { A[o + x] = s / k; s += t[Math.min(w - 1, x + r + 1)] - t[Math.max(0, x - r)]; }
+  }
+}
+// ---- Composite video: colour carried on the same wire as the brightness, so it bleeds, and edges throw off crawling dots ----
+function composite(d, w, h, at) {
+  const now = at !== undefined ? at : performance.now(), frame = Math.floor(now / 33), par = frame & 1;
+  const n = w * h, Y = new Float32Array(n), I = new Float32Array(n), Q = new Float32Array(n);
+  for (let p = 0, i = 0; p < n; p++, i += 4) {
+    const r = d[i], g = d[i+1], b = d[i+2];
+    Y[p] = 0.299 * r + 0.587 * g + 0.114 * b; I[p] = 0.596 * r - 0.274 * g - 0.322 * b; Q[p] = 0.211 * r - 0.523 * g + 0.312 * b;
+  }
+  const edge = new Float32Array(n);
+  for (let y = 0; y < h; y++) for (let x = 1; x < w - 1; x++) { const p = y * w + x; edge[p] = Math.min(90, Math.abs(Y[p+1] - Y[p-1])) / 90; }
+  boxRow(I, w, h, Math.max(1, Math.round(w / 80))); // colour has far less bandwidth than brightness
+  boxRow(Q, w, h, Math.max(2, Math.round(w / 50)));
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    let prev = Y[o];
+    for (let x = 0; x < w; x++) { const cur = Y[o + x]; Y[o + x] = (prev + 2 * cur + Y[o + Math.min(w - 1, x + 1)]) / 4; prev = cur; }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x, i = p * 4, a = edge[p];
+    const ph = (x * 0.5 + y + par) * Math.PI, c = Math.cos(ph), s = Math.sin(ph); // the colour carrier's phase, which flips every line and frame
+    const nz = (vhsRand(x, y, frame) - 0.5) * 7;
+    const yy = Y[p] + a * c * 12 + nz, ii = I[p] + a * c * 34, qq = Q[p] + a * s * 34;
+    d[i]   = yy + 0.956 * ii + 0.621 * qq;
+    d[i+1] = yy - 0.272 * ii - 0.647 * qq;
+    d[i+2] = yy - 1.106 * ii + 1.703 * qq;
+    d[i+3] = 255;
+  }
+}
 // Quantises one plane in 8x8 blocks: forward DCT, divide by the table and round, then back again
 function jpegPlane(P, pw, ph, tab) {
   const C = JPEG_COS, t = new Float32Array(64), u = new Float32Array(64);
@@ -1615,7 +1703,7 @@ const procCv = document.createElement('canvas');
 function buildWorkerSource() {
   const palettes = {};
   for (const k in PALETTES) if (PALETTES[k] && PALETTES[k].rgb) palettes[k] = { mode: PALETTES[k].mode, rgb: PALETTES[k].rgb };
-  const fns = [quantise, nearest, nearestCached, diffuse, lumaBuf, mono1, atkinson, channelQuant, vhsRand, vhs, atariST, atariLynx, amigaHam, megaDrive, cpcMode1, c64Multi, appleHires, blueNoise, applyFilter, jpegPlane, jpegBlocks, softBlur, fringePass, webcam];
+  const fns = [quantise, nearest, nearestCached, diffuse, lumaBuf, mono1, atkinson, channelQuant, vhsRand, vhs, ps1, gbcam, boxRow, composite, atariST, atariLynx, amigaHam, megaDrive, cpcMode1, c64Multi, appleHires, blueNoise, applyFilter, jpegPlane, jpegBlocks, softBlur, fringePass, webcam];
   return `
 let dither = true, pal = 'gameboy', LUTS = {}, bufCache = null, vhsCopy = null;
 let stPal = null, stTick = 0, mdPal = null, mdTick = 0, cpcPal = null, cpcTick = 0, lynxPal = null, lynxTick = 0, hamPal = null, hamTick = 0;
@@ -1641,6 +1729,9 @@ self.onmessage = (e) => {
   else if (pal === 'md') megaDrive(d, w, h);
   else if (pal === 'sms') channelQuant(d, w, h, 4);
   else if (pal === 'vhs') vhs(d, w, h, m.at);
+  else if (pal === 'ps1') ps1(d, w, h, m.at);
+  else if (pal === 'comp') composite(d, w, h, m.at);
+  else if (pal === 'gbcam') gbcam(d, w, h);
   else if (pal === 'st') atariST(d, w, h);
   else if (pal === 'lynx') atariLynx(d, w, h);
   else if (pal === 'ham') amigaHam(d, w, h);
@@ -1906,9 +1997,10 @@ function vecFrame(src, sw, sh) {
   const now = frozen ? frozenNow : performance.now();
   if (!frozen && now - vecLast < 28) return; // the beam is redrawn about 30 times a second
   // The picture is traced (and the base style drawn) only about 15 times a second live; between traces the same lines are redrawn
-  const traceDue = frozen || !vecCache || now - vecTraceAt >= 66, tick = Math.floor(now / 60);
+  const traceDue = (frozen && !cycleOnly) || !vecCache || now - vecTraceAt >= 66, tick = Math.floor(now / 60);
+  cycleOnly = false;
   // Nothing new to show: no new trace, the wobble has not stepped and there is no trail to fade
-  if (!traceDue && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
+  if (!frozen && !traceDue && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
   vecLast = now; vecTick = tick;
   if (traceDue) { vecTraceAt = now; if (vecBase) vecBaseRender(); }
   if (!vecDraw(src, sw, sh, traceDue)) return;
@@ -2023,8 +2115,12 @@ function vecDraw(src, sw, sh, trace) {
 }
 
 // Draws one processed frame of the live camera, the frozen photo or the review clip into the view
-const PX_CAP = {atari: 160, lynx: 160, apple: 280, md: 280, c64mc: 280, tandy: 160, bbc: 160, msx: 256, ham: 320, qcam: 320, msn: 160, cif: 352, qcif: 176, mavica: 640}; // widest picture for the styles of fixed hardware
+const PX_CAP = {gbcam: 128, ps1: 320, comp: 480, atari: 160, lynx: 160, apple: 280, md: 280, c64mc: 280, tandy: 160, bbc: 160, msx: 256, ham: 320, qcam: 320, msn: 160, cif: 352, qcif: 176, mavica: 640}; // widest picture for the styles of fixed hardware
+let cycleOnly = false; // a frozen photo is being redrawn only because the cycling colours moved
 function drawFrame() {
+  cycleOnly = false;
+  // Palette cycling: a freshly rotated gradient every frame, and a frozen photo keeps redrawing so it shimmers
+  if (filterName === 'cycle' && !reviewVid && !inBase) { filterLut = cycleLut(performance.now()); if (frozen) { if (!dirty) cycleOnly = true; dirty = true; } }
   const live = cam.readyState >= 2 && cam.videoWidth;
   const src = srcOverride || (reviewVid ? (reviewVid.readyState >= 2 ? reviewVid : null) : (frozen ? frozenFrame : live ? cam : null));
   // A frozen photo only changes when a setting does, so it is not reprocessed on every frame
@@ -2088,6 +2184,9 @@ function drawFrame() {
     else if (pal === 'md') megaDrive(img.data, w, h);
     else if (pal === 'sms') channelQuant(img.data, w, h, 4);
     else if (pal === 'vhs') vhs(img.data, w, h, frozen ? frozenNow : undefined);
+    else if (pal === 'ps1') ps1(img.data, w, h, frozen ? frozenNow : undefined);
+    else if (pal === 'comp') composite(img.data, w, h, frozen ? frozenNow : undefined);
+    else if (pal === 'gbcam') gbcam(img.data, w, h);
     else if (pal === 'st') atariST(img.data, w, h);
     else if (pal === 'lynx') atariLynx(img.data, w, h);
     else if (pal === 'ham') amigaHam(img.data, w, h);
@@ -2229,7 +2328,7 @@ function gpuMode() {
   if (pal === 'original' && !webcamParams()) return 0;
   if (webcamParams()) return -1; // the compression runs on the CPU, so the style does too
   const P = PALETTES[pal];
-  if (!P || pal === 'dos' || pal === 'zx' || pal === 'zxr' || P.rgb.length > 64) return -1;
+  if (!P || pal === 'gbcam' || pal === 'dos' || pal === 'zx' || pal === 'zxr' || P.rgb.length > 64) return -1;
   return P.mode === 'ramp' ? 1 : 2;
 }
 function gpuReady() {
