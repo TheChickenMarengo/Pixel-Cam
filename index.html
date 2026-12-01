@@ -2037,16 +2037,27 @@ function vecWire(L, w, h, sens, rock) {
   });
   return out;
 }
-// Asteroids: the same outlines boiled down to a few straight, chunky edges each, and the tiny ones dropped
-function vecRocks(lines) {
-  const out = [];
-  for (const ln of lines) {
-    if (ln.p.length < 8) continue;
-    let eps = 1.2, p = vecSimplify(ln.p, eps);
-    while (p.length / 2 > 8 && eps < 20) { eps *= 1.35; p = vecSimplify(ln.p, eps); }
-    if (p.length >= 6) out.push({p, s: ln.s});
+// Asteroids: every bright blob in the picture becomes a jagged rock that tumbles and drifts
+function vecRockField(L, w, h, sens) {
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < L.length; i++) hist[Math.min(255, L[i] | 0)]++;
+  const pct = q => { let c = 0; for (let i = 0; i < 256; i++) { c += hist[i]; if (c >= q * L.length) return i; } return 255; };
+  const side = 2.5 + 6 * sens, minA = side * side, out = [];
+  for (const q of [0.3, 0.55, 0.8]) { // several levels, so dark objects and bright ones both become rocks
+    const T = Math.min(245, Math.max(20, pct(q)));
+    for (const loop of vecContours(L, w, h, T)) {
+      const ar = vecArea(loop);
+      if (ar < minA || ar > 0.3 * w * h) continue;
+      let cx = 0, cy = 0; const n = loop.length >> 1;
+      for (let i = 0; i < n; i++) { cx += loop[i*2]; cy += loop[i*2+1]; }
+      cx /= n; cy /= n;
+      const r = Math.sqrt(ar / Math.PI);
+      if (out.some(o => Math.hypot(o.x - cx, o.y - cy) < Math.max(o.r, r) * 0.7)) continue; // already a rock here
+      out.push({x: cx, y: cy, r, seed: out.length * 7 + Math.round(cx + cy * 3), a: ar});
+    }
   }
-  return out;
+  out.sort((p, q) => q.a - p.a);
+  return out.slice(0, 40);
 }
 // Colour of a line segment: a fixed phosphor, a hue from the line's angle, or the picture's own colour at that spot
 function vecHue(h) {
@@ -2153,7 +2164,7 @@ function vecDraw(src, sw, sh, trace) {
     vecBlur(L, gw, gh);
     if (pal === 'vecw' || pal === 'veca') vecBlur(L, gw, gh); // rounder blobs for the shapes
     const sensT = +vsensEl.value;
-    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : pal === 'veca' ? vecRocks(vecEdgeLines(L, gw, gh, sensT)) : null};
+    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : pal === 'veca' ? vecRockField(L, gw, gh, sensT) : null};
   }
   const data = C.data, L = C.L;
   if (vecBuf.width !== VW || vecBuf.height !== VH) { vecBuf.width = VW; vecBuf.height = VH; }
@@ -2212,14 +2223,31 @@ function vecDraw(src, sw, sh, trace) {
   }
   const lines = C.lines;
   const batches = new Map();
-  const bz = pal === 'vecz', asteroids = pal === 'veca', hzY = VH * 0.56, syy = bz ? hzY / gh : sy; // Battlezone keeps the picture above its horizon
+  const bz = pal === 'vecz', asteroids = pal === 'veca', hzY = VH * 0.3, syy = sy, bzK = 3, bzF = 1 / (1 + bzK);
+  let bzx = 0, bzy = 0;
+  // Battlezone: the whole picture is laid flat on the ground and seen in perspective, so the grid and the lines are one scene
+  const bzMap = (x, y) => { const w = 1 / (1 + bzK * (1 - y / VH)); bzx = VW / 2 + (x - VW / 2) * w; bzy = hzY + (VH - hzY) * (w - bzF) / (1 - bzF); };
   for (let li = 0; li < lines.length; li++) {
+    if (asteroids) {
+      const rk = lines[li], N = 9 + (rk.seed % 4), tm = (frozen ? frozenNow : performance.now()) / 1000, sp = (rk.seed % 2 ? 1 : -1) * (0.25 + (rk.seed % 5) * 0.08);
+      const rot = rk.seed + tm * sp, rr = Math.max(4, rk.r * sx * 0.95), ccx = rk.x * sx + Math.sin(tm * 0.3 + rk.seed) * rr * 0.12, ccy = rk.y * sy + Math.cos(tm * 0.27 + rk.seed) * rr * 0.12;
+      let fx = 0, fy = 0, qx = 0, qy = 0, c2 = null;
+      for (let k = 0; k <= N; k++) {
+        const kk = k % N, ang = rot + kk * 6.2832 / N, rad = rr * (0.62 + 0.55 * vhsRand(rk.seed * 13 + kk, 8, 0));
+        const x = ccx + Math.cos(ang) * rad, y = ccy + Math.sin(ang) * rad;
+        if (k) { c2 = vecColour(vecCol, Math.atan2(y - qy, x - qx), data, gw, gh, rk.x, rk.y); vecAdd(batches, c2, 3, qx, qy, x, y); vecDot(dots, c2, qx, qy); }
+        qx = x; qy = y;
+      }
+      continue;
+    }
     const ln = lines[li], p = ln.p, n = p.length >> 1;
     const a = ln.s * dim * (1 - flick * 0.4 * vhsRand(li, 3, tick)); // each line flickers a little by itself
     const lvl = a > 0.82 ? 3 : a > 0.62 ? 2 : a > 0.42 ? 1 : 0;
     let px = p[0] * sx + (vhsRand(li * 97, 5, tick) - 0.5) * wob * 2, py = p[1] * syy + (vhsRand(li * 97, 6, tick) - 0.5) * wob * 2, col = null;
+    if (bz) { bzMap(px, py); px = bzx; py = bzy; }
     for (let k = 1; k < n; k++) {
-      const x = p[k*2] * sx + (vhsRand(li * 97 + k, 5, tick) - 0.5) * wob * 2, y = p[k*2+1] * syy + (vhsRand(li * 97 + k, 6, tick) - 0.5) * wob * 2;
+      let x = p[k*2] * sx + (vhsRand(li * 97 + k, 5, tick) - 0.5) * wob * 2, y = p[k*2+1] * syy + (vhsRand(li * 97 + k, 6, tick) - 0.5) * wob * 2;
+      if (bz) { bzMap(x, y); x = bzx; y = bzy; }
       col = vecColour(vecCol, Math.atan2(y - py, x - px), data, gw, gh, (p[k*2-2] + p[k*2]) / 2, (p[k*2-1] + p[k*2+1]) / 2);
       // Asteroids: the beam races along a long line and so lights it dimly, and lingers on a short one
       let l2 = lvl;
@@ -2234,11 +2262,11 @@ function vecDraw(src, sw, sh, trace) {
     // Battlezone: a flat plain under the picture, its horizon line, and grid lines running to a vanishing point. The rows slide toward you
     const cg = vecColour(vecCol, 0, data, gw, gh, gw / 2, gh * 0.9), ph = ((frozen ? frozenNow : performance.now()) / 1000 * 0.8) % 1, vx0 = VW / 2;
     vecAdd(batches, cg, 2, 0, hzY, VW, hzY);
-    for (let m = -9; m <= 9; m++) vecAdd(batches, cg, 1, vx0, hzY, vx0 + m * VW / 7, VH);
+    for (let m = -9; m <= 9; m++) vecAdd(batches, cg, 0, vx0, hzY, vx0 + m * VW / 7, VH);
     for (let kk = 0; kk < 16; kk++) {
       const yy = hzY + (VH - hzY) / (1 + (kk + 1 - ph) * 0.5);
       if (yy > VH) continue;
-      vecAdd(batches, cg, kk < 2 ? 2 : 1, 0, yy, VW, yy);
+      vecAdd(batches, cg, 0, 0, yy, VW, yy);
     }
   }
   vctx.globalCompositeOperation = 'lighter';
