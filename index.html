@@ -2940,6 +2940,11 @@ flipBtn.addEventListener('click', () => {
 // Adjust is a sheet under the picture; the picture stays live above it
 document.getElementById('adjBtn').addEventListener('click', () => { if (sheetOpen === 'd') drawer.classList.remove('open'), drawerBack.classList.remove('on'); setSheet(sheetOpen === 'a' ? null : 'a'); });
 document.getElementById('adjDone').addEventListener('click', () => setSheet(null));
+// Tapping the picture while a sheet is open does the same as Done (a swipe on it still changes the style)
+stage.addEventListener('click', e => {
+  if (!sheetOpen || e.target.closest('#styleBar, #topBar, #backLive')) return;
+  if (sheetOpen === 'd') closeDrawer(); else setSheet(null);
+});
 
 // Tabs inside Adjust: Pixels (size and crop), Tone (the sliders), Screen (display effects), Text (character sets, ASCII styles only)
 function showAdjTab(tab) {
