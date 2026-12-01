@@ -219,14 +219,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div id="drawerBack"></div>
 <div id="drawer" aria-hidden="true">
   <div class="row" id="drawerTabs"><button data-tab="styles" aria-pressed="true">Styles</button><button data-tab="filters" aria-pressed="false">Filters</button><button data-tab="presets" aria-pressed="false">Presets</button></div>
+  <div class="row" id="rndRow"><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <span class="dim" id="drawerHint">Long-press a style to pin it</span>
   <div id="pals">
     <div class="group"><div class="gname">Basics</div><div class="grid"><button data-pal="original" aria-pressed="false">Original</button><button data-pal="mono" aria-pressed="false">1-bit</button><button data-pal="mono2" aria-pressed="false">1-bit Diffuse</button><button data-pal="atkinson" aria-pressed="false">1-bit Atkinson</button><button data-pal="bluen" aria-pressed="false">Blue noise</button><button data-pal="dot" aria-pressed="false">Dot matrix</button></div></div>
     <div class="group"><div class="gname">Handhelds</div><div class="grid"><button data-pal="gameboy" aria-pressed="false">Game Boy</button><button data-pal="gbcam" aria-pressed="false">GB Camera</button><button data-pal="gbc" aria-pressed="false">GB Colour</button><button data-pal="pocket" aria-pressed="false">GB Pocket</button><button data-pal="vb" aria-pressed="false">Virtual Boy</button><button data-pal="nokia" aria-pressed="false">Nokia 3310</button><button data-pal="lynx" aria-pressed="false">Atari Lynx</button></div></div>
-    <div class="group"><div class="gname">Consoles</div><div class="grid"><button data-pal="nes" aria-pressed="false">NES</button><button data-pal="ps1" aria-pressed="false">PlayStation</button><button data-pal="sms" aria-pressed="false">Master System</button><button data-pal="md" aria-pressed="false">Mega Drive</button><button data-pal="atari" aria-pressed="false">Atari 2600</button><button data-pal="pico8" aria-pressed="false">Pico-8</button></div></div>
+    <div class="group"><div class="gname">Consoles</div><div class="grid"><button data-pal="nes" aria-pressed="false">NES</button><button data-pal="intv" aria-pressed="false">Intellivision</button><button data-pal="ps1" aria-pressed="false">PlayStation</button><button data-pal="sms" aria-pressed="false">Master System</button><button data-pal="md" aria-pressed="false">Mega Drive</button><button data-pal="atari" aria-pressed="false">Atari 2600</button><button data-pal="pico8" aria-pressed="false">Pico-8</button></div></div>
     <div class="group"><div class="gname">Computers</div><div class="grid"><button data-pal="dos" aria-pressed="false">DOS</button><button data-pal="cga" aria-pressed="false">CGA</button><button data-pal="c64" aria-pressed="false">C64</button><button data-pal="c64mc" aria-pressed="false">C64 Multi</button><button data-pal="zx" aria-pressed="false">ZX Spectrum</button><button data-pal="zxr" aria-pressed="false">ZX Spectrum-R</button><button data-pal="cpc" aria-pressed="false">Amstrad CPC</button><button data-pal="amiga" aria-pressed="false">Amiga 500</button><button data-pal="st" aria-pressed="false">Atari ST</button><button data-pal="apple" aria-pressed="false">Apple II</button><button data-pal="ham" aria-pressed="false">Amiga HAM</button><button data-pal="tandy" aria-pressed="false">Tandy</button><button data-pal="bbc" aria-pressed="false">BBC Micro</button><button data-pal="msx" aria-pressed="false">MSX / Coleco</button><button data-pal="web" aria-pressed="false">Web-safe</button></div></div>
     <div class="group"><div class="gname">Webcams</div><div class="grid"><button data-pal="qcam" aria-pressed="false">QuickCam 94</button><button data-pal="msn" aria-pressed="false">MSN 160</button><button data-pal="cif" aria-pressed="false">CIF 352</button><button data-pal="qcif" aria-pressed="false">QCIF 176</button><button data-pal="mavica" aria-pressed="false">Mavica</button></div></div>
-    <div class="group"><div class="gname">Vector</div><div class="grid"><button data-pal="vec" aria-pressed="false">Vector outlines</button><button data-pal="vecw" aria-pressed="false">Wire shapes</button><button data-pal="vecr" aria-pressed="false">Ridge lines</button><button data-pal="vecz" aria-pressed="false">Battlezone</button></div></div>
+    <div class="group"><div class="gname">Vector</div><div class="grid"><button data-pal="vec" aria-pressed="false">Vector outlines</button><button data-pal="vecw" aria-pressed="false">Wire shapes</button><button data-pal="vecr" aria-pressed="false">Ridge lines</button><button data-pal="vecz" aria-pressed="false">Battlezone</button><button data-pal="veco" aria-pressed="false">Laser scope</button></div></div>
     <div class="group"><div class="gname">Screens and tape</div><div class="grid"><button data-pal="vhs" aria-pressed="false">VHS</button><button data-pal="comp" aria-pressed="false">Composite TV</button><button data-pal="green" aria-pressed="false">Green screen</button><button data-pal="amber" aria-pressed="false">Amber screen</button></div></div>
     <div class="group"><div class="gname">Text</div><div class="grid"><button data-pal="ascii" aria-pressed="false">ASCII</button><button data-pal="asciic" aria-pressed="false">Colour ASCII</button><button data-pal="zzt" aria-pressed="false">ZZT</button><button data-pal="zztw" aria-pressed="false">ZZT Wide</button><button data-pal="zzr" aria-pressed="false">ZZT-R</button><button data-pal="zztwr" aria-pressed="false">ZZT Wide-R</button><button data-pal="tele" aria-pressed="false">Teletext</button><button data-pal="pet" aria-pressed="false">PETSCII</button><button data-pal="pets" aria-pressed="false">PETSCII Strict</button></div></div>
   </div>
@@ -295,6 +296,7 @@ const PALETTES = {
   zx: {mode:'zx', colours:['#000000','#0000cd','#cd0000','#cd00cd','#00cd00','#00cdcd','#cdcd00','#cdcdcd','#0000ff','#ff0000','#ff00ff','#00ff00','#00ffff','#ffff00','#ffffff']},
   pocket: {mode:'ramp', colours:['#000000','#555555','#aaaaaa','#ffffff']},
   cga: {mode:'nearest', colours:['#000000','#55ffff','#ff55ff','#ffffff']},
+  intv: {mode:'nearest', colours:['#0c0005','#002dff','#ff3e00','#c9d464','#00780f','#00a720','#faea27','#fffcff','#a7a8a8','#5acbff','#ffa600','#3c2800','#ff3276','#bd95ff','#6ccd30','#c81a7d']},
   pico8: {mode:'nearest', colours:['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8','#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa']},
   // Amiga OCS: a 32-colour set in the spirit of Workbench and the classic games
   amiga: {mode:'nearest', colours:['#000000','#ffffff','#aaaaaa','#555555','#3b67a2','#7ea0d8','#0a2a5a','#ff8800','#ffaa44','#884400','#cc2200','#ff6666','#00aa44','#66dd88','#005522','#aadd22','#dddd00','#886600','#2288cc','#44ccff','#0055aa','#aa44cc','#dd88ff','#552277','#cc6688','#ffccaa','#664433','#eeddbb','#88cc88','#336666','#ff3399','#33ccaa']},
@@ -421,7 +423,7 @@ const VEC_LINE = {white: [228, 240, 246], green: [112, 255, 128], amber: [255, 1
 const SAVED = (() => { try { return JSON.parse(localStorage.getItem('pixelcam') || '{}'); } catch (e) { return {}; } })();
 let pal = SAVED.pal || 'gameboy', dither = SAVED.dither !== false, facing = SAVED.facing || 'environment';
 // Screen effects: a strength from 0 to 1 for each (drawn by the overlay near the end of the script)
-const FX_DEFS = [['scan', 'Scanlines'], ['mask', 'Phosphor mask'], ['grid', 'Pixel grid'], ['shape', 'Round pixels'], ['bleed', 'Bleed'], ['chroma', 'Chroma smear'], ['bloom', 'Glow'], ['split', 'RGB split'], ['vig', 'Vignette'], ['grain', 'Film grain']];
+const FX_DEFS = [['scan', 'Scanlines'], ['mask', 'Phosphor mask'], ['grid', 'Pixel grid'], ['shape', 'Round pixels'], ['bleed', 'Bleed'], ['chroma', 'Chroma smear'], ['bloom', 'Glow'], ['split', 'RGB split'], ['vig', 'Vignette'], ['grain', 'Film grain'], ['after', 'Phosphor persistence'], ['glitch', 'Glitch / data']];
 const fxParams = {};
 for (const [k] of FX_DEFS) fxParams[k] = Math.min(1, Math.max(0, +((SAVED.fx || {})[k]) || 0));
 // Live frames: the camera delivers about 30 pictures a second but the screen refreshes 60 times, so a picture is only processed when the camera has a new one
@@ -1872,7 +1874,7 @@ function startWorker() {
 startWorker();
 
 // ---- Vector looks (Vectrex): thin glowing lines traced from the picture, drawn at a higher resolution than the other styles ----
-function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr' || p === 'vecz'; }
+function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr' || p === 'vecz' || p === 'veco'; }
 const VEC_LONG = 720; // the long side of the drawn picture, in pixels
 const VEC_ALPHA = [0.35, 0.55, 0.78, 1]; // four brightness levels, so lines can be stroked in a few batches
 const vecCv = document.createElement('canvas'), vecBuf = document.createElement('canvas'); // vecBuf keeps the unfiltered picture so trails do not re-filter
@@ -2038,6 +2040,28 @@ function vecWire(L, w, h, sens) {
   });
   return out;
 }
+// Laser scope: one unbroken beam. Lines are visited nearest-first and the beam crosses between them as a faint retrace
+function vecChain(lines) {
+  const out = [], used = new Uint8Array(lines.length);
+  let cx = 0, cy = 0;
+  for (let n = 0; n < lines.length; n++) {
+    let best = -1, bd = 1e18, flip = false;
+    for (let i = 0; i < lines.length; i++) {
+      if (used[i]) continue;
+      const p = lines[i].p, m = p.length;
+      const d0 = (p[0] - cx) ** 2 + (p[1] - cy) ** 2, d1 = (p[m-2] - cx) ** 2 + (p[m-1] - cy) ** 2;
+      if (d0 < bd) { bd = d0; best = i; flip = false; }
+      if (d1 < bd) { bd = d1; best = i; flip = true; }
+    }
+    used[best] = 1;
+    let p = lines[best].p;
+    if (flip) { const q = new Float32Array(p.length); for (let k = 0; k < p.length; k += 2) { q[k] = p[p.length - 2 - k]; q[k+1] = p[p.length - 1 - k]; } p = q; }
+    if (n) out.push({p: [cx, cy, p[0], p[1]], s: 0.3});
+    out.push({p, s: lines[best].s});
+    cx = p[p.length - 2]; cy = p[p.length - 1];
+  }
+  return out;
+}
 // Colour of a line segment: a fixed phosphor, a hue from the line's angle, or the picture's own colour at that spot
 function vecHue(h) {
   const c = 0.76, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = 0.62 - c / 2;
@@ -2143,7 +2167,7 @@ function vecDraw(src, sw, sh, trace) {
     vecBlur(L, gw, gh);
     if (pal === 'vecw') vecBlur(L, gw, gh); // rounder blobs for the shapes
     const sensT = +vsensEl.value;
-    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : null};
+    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'veco' ? vecChain(vecEdgeLines(L, gw, gh, sensT)) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : null};
   }
   const data = C.data, L = C.L;
   if (vecBuf.width !== VW || vecBuf.height !== VH) { vecBuf.width = VW; vecBuf.height = VH; }
@@ -2202,20 +2226,23 @@ function vecDraw(src, sw, sh, trace) {
   }
   const lines = C.lines;
   const batches = new Map();
-  const bz = pal === 'vecz', hzY = VH * 0.46; // Battlezone: the picture fills the screen, over a horizon and a ground grid
+  const bz = pal === 'vecz', laser = pal === 'veco', tmL = performance.now() / 1000, hzY = VH * 0.46; // Battlezone: the picture fills the screen, over a horizon and a ground grid
   for (let li = 0; li < lines.length; li++) {
     const ln = lines[li], p = ln.p, n = p.length >> 1;
     const a = ln.s * dim * (1 - flick * 0.4 * vhsRand(li, 3, tick)); // each line flickers a little by itself
     const lvl = a > 0.82 ? 3 : a > 0.62 ? 2 : a > 0.42 ? 1 : 0;
     let px = p[0] * sx + (vhsRand(li * 97, 5, tick) - 0.5) * wob * 2, py = p[1] * sy + (vhsRand(li * 97, 6, tick) - 0.5) * wob * 2, col = null;
+    const dotOn = laser ? ln.s > 0.35 : vecDots, lwb = laser ? VW * 0.003 : 0; // the laser's beam is bright at every corner and shimmers a little
+    if (laser) px += Math.sin(tmL * 7 + py * 0.05) * lwb;
     for (let k = 1; k < n; k++) {
       let x = p[k*2] * sx + (vhsRand(li * 97 + k, 5, tick) - 0.5) * wob * 2, y = p[k*2+1] * sy + (vhsRand(li * 97 + k, 6, tick) - 0.5) * wob * 2;
+      if (laser) x += Math.sin(tmL * 7 + y * 0.05) * lwb;
       col = vecColour(vecCol, Math.atan2(y - py, x - px), data, gw, gh, (p[k*2-2] + p[k*2]) / 2, (p[k*2-1] + p[k*2+1]) / 2);
       vecAdd(batches, col, lvl, px, py, x, y);
-      if (vecDots) vecDot(dots, col, px, py); // the beam lingers at each corner
+      if (dotOn) vecDot(dots, col, px, py); // the beam lingers at each corner
       px = x; py = y;
     }
-    if (vecDots && col) vecDot(dots, col, px, py);
+    if (dotOn && col) vecDot(dots, col, px, py);
   }
   if (bz) {
     // Battlezone: a flat plain under the picture, its horizon line, and grid lines running to a vanishing point. The rows slide toward you
@@ -2238,15 +2265,67 @@ function vecDraw(src, sw, sh, trace) {
 }
 
 // Draws one processed frame of the live camera, the frozen photo or the review clip into the view
-const PX_CAP = {gbcam: 128, ps1: 320, comp: 480, atari: 160, lynx: 160, apple: 280, md: 280, c64mc: 280, tandy: 160, bbc: 160, msx: 256, ham: 320, qcam: 320, msn: 160, cif: 352, qcif: 176, mavica: 640}; // widest picture for the styles of fixed hardware
+const PX_CAP = {intv: 160, gbcam: 128, ps1: 320, comp: 480, atari: 160, lynx: 160, apple: 280, md: 280, c64mc: 280, tandy: 160, bbc: 160, msx: 256, ham: 320, qcam: 320, msn: 160, cif: 352, qcif: 176, mavica: 640}; // widest picture for the styles of fixed hardware
 function camFresh() {
   const now = performance.now();
   if (camNewFrame || (!HAS_RVFC && cam.currentTime !== camCT) || now - camLastUse > 100) { camNewFrame = false; camCT = cam.currentTime; camLastUse = now; return true; } // after 100 ms of silence, assume the camera is not reporting frames
   return false;
 }
 if (HAS_RVFC) { const cb = () => { camNewFrame = true; cam.requestVideoFrameCallback(cb); }; cam.requestVideoFrameCallback(cb); }
+// Phosphor persistence: the picture leaves a fading ghost, as on a long-lasting CRT
+let ghostCv = null, ghostCtx = null;
+function applyAfterglow(a) {
+  const w = view.width, h = view.height;
+  if (!ghostCv || ghostCv.width !== w || ghostCv.height !== h) {
+    ghostCv = document.createElement('canvas'); ghostCv.width = w; ghostCv.height = h; ghostCtx = ghostCv.getContext('2d');
+    ghostCtx.drawImage(view, 0, 0);
+    return;
+  }
+  ghostCtx.globalCompositeOperation = 'source-over'; ghostCtx.globalAlpha = 0.45 - 0.37 * a; ghostCtx.fillStyle = '#000'; ghostCtx.fillRect(0, 0, w, h);
+  ghostCtx.globalCompositeOperation = 'lighten'; ghostCtx.globalAlpha = 1; ghostCtx.drawImage(view, 0, 0);
+  vctx.globalCompositeOperation = 'source-over'; vctx.globalAlpha = 1; vctx.drawImage(ghostCv, 0, 0);
+}
+// Glitch / data: torn bands, blocky chunks and the odd flipped strip. Live it comes in bursts; a still photo gets one fixed set
+let glitchTmp = null;
+function applyGlitch(a, seed, steady) {
+  const w = view.width, h = view.height;
+  let st = seed >>> 0;
+  const rnd = () => { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; };
+  rnd(); rnd();
+  if (!steady && rnd() > 0.3 + 0.7 * a) return;
+  vctx.globalCompositeOperation = 'source-over'; vctx.globalAlpha = 1;
+  const n = 1 + Math.floor(a * 9);
+  for (let i = 0; i < n; i++) {
+    const y = (rnd() * h) | 0, bh = Math.max(2, ((0.01 + rnd() * 0.07 * (0.4 + a)) * h) | 0), dx = ((rnd() - 0.5) * w * 0.35 * a) | 0;
+    vctx.drawImage(view, 0, y, w, Math.min(bh, h - y), dx, y, w, Math.min(bh, h - y));
+  }
+  const nb = Math.floor(a * 7);
+  if (nb) {
+    if (!glitchTmp) glitchTmp = document.createElement('canvas');
+    const t = glitchTmp.getContext('2d');
+    for (let i = 0; i < nb; i++) {
+      const bw = Math.max(8, (0.05 + rnd() * 0.22) * w) | 0, bh = Math.max(6, (0.03 + rnd() * 0.1) * h) | 0;
+      const x = (rnd() * (w - bw)) | 0, y = (rnd() * (h - bh)) | 0, ps = 6 + rnd() * 14, tw = Math.max(1, (bw / ps) | 0), th = Math.max(1, (bh / ps) | 0);
+      glitchTmp.width = tw; glitchTmp.height = th;
+      t.drawImage(view, x, y, bw, bh, 0, 0, tw, th);
+      vctx.imageSmoothingEnabled = false; vctx.drawImage(glitchTmp, 0, 0, tw, th, x, y, bw, bh); vctx.imageSmoothingEnabled = true;
+    }
+  }
+  if (rnd() < a * 0.6) {
+    const y = (rnd() * h) | 0, bh = Math.max(2, (rnd() * 0.05 * h) | 0);
+    vctx.globalCompositeOperation = 'difference'; vctx.fillStyle = '#fff'; vctx.fillRect(0, y, w, bh);
+    vctx.globalCompositeOperation = 'source-over';
+  }
+}
 let cycleOnly = false; // a frozen photo is being redrawn only because the cycling colours moved
 function drawFrame() {
+  const vs = viewStamp;
+  drawFrameCore();
+  if (viewStamp === vs || inBase || srcOverride || isVec(pal)) return;
+  if (fxParams.after > 0 && !frozen) applyAfterglow(fxParams.after);
+  if (fxParams.glitch > 0) applyGlitch(fxParams.glitch, frozen ? 12345 : Math.floor(performance.now() / 90) * 2654435761, frozen);
+}
+function drawFrameCore() {
   cycleOnly = false;
   // Palette cycling: a freshly rotated gradient every frame, and a frozen photo keeps redrawing so it shimmers
   if (filterName === 'cycle' && !reviewVid && !inBase) { filterLut = cycleLut(performance.now()); if (frozen) { if (!dirty) cycleOnly = true; dirty = true; } }
@@ -2713,7 +2792,7 @@ const fxEls = [];
     inp.id = 'fx_' + k; inp.type = 'range'; inp.min = '0'; inp.max = '1'; inp.step = '0.05'; inp.setAttribute('value', '0');
     inp.value = String(fxParams[k]);
     out.textContent = Math.round(fxParams[k] * 100) + '%';
-    inp.addEventListener('input', () => { fxParams[k] = +inp.value; out.textContent = Math.round(fxParams[k] * 100) + '%'; fxStale = true; persist(); });
+    inp.addEventListener('input', () => { fxParams[k] = +inp.value; out.textContent = Math.round(fxParams[k] * 100) + '%'; fxStale = true; if (k === 'after' || k === 'glitch') { dirty = true; ghostCv = null; } persist(); });
     box.append(head, inp);
     fxEls.push(inp);
   }
@@ -2910,6 +2989,46 @@ function applyLook(l) {
   setResMode();
   persist();
 }
+// Randomize: a fresh style, filter and adjust settings. Mutate: the current look drifts a little (and now and then jumps to a new style or filter)
+const rnd01 = () => Math.random(), rndIn = (lo, hi) => lo + (hi - lo) * Math.random(), pickOf = a => a[Math.floor(Math.random() * a.length)];
+const nudge = (v, lo, hi, amt) => Math.min(hi, Math.max(lo, v + (Math.random() - 0.5) * 2 * amt * (hi - lo)));
+function lookWithNote(l, note) { applyLook(cleanLook(l)); showNote(note); }
+function randomiseLook() {
+  const l = collectLook();
+  const pals = [...palRow.querySelectorAll('button')].map(b => b.dataset.pal);
+  l.pal = pickOf(pals);
+  l.filter = rnd01() < 0.35 ? 'none' : pickOf(Object.keys(FILTERS).filter(k => k !== 'random'));
+  l.dither = rnd01() < 0.7;
+  l.con = rndIn(0.75, 1.5); l.bri = rndIn(-20, 20); l.sat = rndIn(0.5, 1.6); l.gam = rndIn(0.75, 1.35);
+  l.jpg = rnd01() < 0.8 ? 0 : rndIn(0.2, 0.7); l.facet = rnd01();
+  const fx = {}; for (const [k] of FX_DEFS) fx[k] = 0;
+  const keys = FX_DEFS.map(d => d[0]);
+  for (let i = Math.floor(rnd01() * 4); i > 0; i--) { const k = pickOf(keys); fx[k] = k === 'glitch' ? rndIn(0.1, 0.5) : rndIn(0.2, 0.9); }
+  l.fx = fx;
+  const vc = [...document.querySelectorAll('#vecColours button')].map(b => b.dataset.vc);
+  if (vc.length) l.vcol = pickOf(vc);
+  l.vsens = rnd01(); l.vwt = rndIn(0.2, 0.8); l.vfl = rnd01() * 0.7; l.vtr = rnd01() * 0.7; l.vdots = rnd01() < 0.6; l.vls = rndIn(0.3, 1);
+  l.vrows = rnd01(); l.vdep = rnd01() < 0.5 ? 0 : rnd01(); l.vclassic = false;
+  lookWithNote(l, 'Random: ' + lookSummary(cleanLook(l)));
+}
+function mutateLook() {
+  const l = collectLook();
+  if (rnd01() < 0.22) l.pal = pickOf([...palRow.querySelectorAll('button')].map(b => b.dataset.pal));
+  if (rnd01() < 0.25) l.filter = rnd01() < 0.25 ? 'none' : pickOf(Object.keys(FILTERS).filter(k => k !== 'random'));
+  if (rnd01() < 0.1) l.dither = !l.dither;
+  l.con = nudge(l.con, 0.5, 2, 0.1); l.bri = nudge(l.bri, -100, 100, 0.08); l.sat = nudge(l.sat, 0, 2, 0.1); l.gam = nudge(l.gam, 0.5, 2, 0.08);
+  l.jpg = nudge(l.jpg, 0, 1, 0.1); l.facet = nudge(l.facet, 0, 1, 0.15);
+  const fx = {...l.fx}, keys = FX_DEFS.map(d => d[0]);
+  for (const k of keys) if (fx[k] > 0) fx[k] = nudge(fx[k], 0, 1, 0.15);
+  const k = pickOf(keys);
+  if (rnd01() < 0.35) fx[k] = fx[k] > 0 ? 0 : (k === 'glitch' ? rndIn(0.1, 0.4) : rndIn(0.2, 0.8));
+  l.fx = fx;
+  for (const key of ['vsens', 'vwt', 'vfl', 'vtr', 'vls', 'vrows', 'vdep']) l[key] = nudge(l[key], 0, 1, 0.12);
+  if (rnd01() < 0.12) { const vc = [...document.querySelectorAll('#vecColours button')].map(b => b.dataset.vc); if (vc.length) l.vcol = pickOf(vc); }
+  lookWithNote(l, 'Mutated: ' + lookSummary(cleanLook(l)));
+}
+document.getElementById('rndBtn').addEventListener('click', randomiseLook);
+document.getElementById('mutBtn').addEventListener('click', mutateLook);
 const presetList = document.getElementById('presetList'), presetNameRow = document.getElementById('presetNameRow'), presetName = document.getElementById('presetName');
 let presetEdit = null, deleteArm = null, deleteTimer = 0; // presetEdit: the id being renamed, or null when saving a new one
 function lookSummary(l) {
@@ -3188,7 +3307,7 @@ function makeFx(canvas) {
   };
 }
 // Effects are off while a recorded clip is playing back, because the clip already has them
-function fxActive() { return !fxBroken && !reviewVid && FX_DEFS.some(([k]) => fxParams[k] > 0); }
+function fxActive() { return !fxBroken && !reviewVid && FX_DEFS.some(([k]) => k !== 'after' && k !== 'glitch' && fxParams[k] > 0); } // after and glitch are drawn into the picture itself
 const fxCv = document.getElementById('fx');
 let fxMain = null, fxExport = null;
 const fxOutCv = document.createElement('canvas');
