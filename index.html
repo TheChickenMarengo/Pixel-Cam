@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f0b">
+<meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-title" content="Pixel Cam">
 <title>Pixel Cam</title>
 <style>
-:root{--bg:#0b0f0b;--panel:#121a12;--ink:#e6f2d2;--dim:#7a8c6a;--accent:#9bbc0f;--edge:#2c3a2c}
+:root{--bg:#0b1220;--panel:#141e33;--ink:#eef3fb;--dim:#9fb0cc;--accent:#2ee6c5;--edge:#2a3a5a;--btn:#1c2a47;--on:#06201b;--sh:0px}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
 #view{display:none;background:#000;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -25,13 +25,14 @@ body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;p
 #panel{padding:12px 14px 6px;display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spread{justify-content:space-between}
-button{font:inherit;color:var(--ink);background:#1a241a;border:1px solid var(--edge);padding:8px 10px;border-radius:4px;cursor:pointer}
-button[aria-pressed="true"]{background:var(--accent);color:#0f380f;border-color:var(--accent)}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);padding:8px 10px;border-radius:3px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 button.rec-on{background:#a02020;border-color:#a02020;color:#fff}
 button:disabled{opacity:.4;cursor:default}
 #shoot{width:66px;height:66px;border-radius:50%;background:var(--ink);border:4px solid var(--edge);padding:0}
 #shoot:active{transform:scale(.94)}
 #shoot.frozen{background:var(--accent);border-color:var(--accent)}
+button[aria-pressed="true"].fav::before,#pals button.fav[aria-pressed="true"]::before{color:var(--on)!important}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .dim{color:var(--dim);font-size:12px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -39,7 +40,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #frame{position:relative;line-height:0;flex:0 0 auto;transform-origin:center center}
 #fx{position:absolute;inset:0;width:100%;height:100%;display:none}
 #stage{touch-action:none}
-#adjBtn[aria-pressed="true"]{background:var(--accent);color:#0f380f;border-color:var(--accent)}
+#adjBtn[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 [hidden]{display:none!important}
 #panel>*{flex-shrink:0} /* rows with their own sideways scroll must not collapse when the panel is short */
 /* Filters scroll sideways in one row */
@@ -56,22 +57,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #favBar button,#sizes button,#aspect button,#charsets button,#vecColours button{flex:0 0 auto;white-space:nowrap}
 #favBar:empty::before{content:'Long-press a style to pin it here';color:var(--dim);font-size:12px;margin:auto}
 #favBar button.cur{border-style:dashed}
-#openStyles{min-width:140px}
+
 /* The style drawer: a centred sheet that slides up from the bottom */
 #drawerBack{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:19;opacity:0;pointer-events:none;transition:opacity .25s}
 #drawerBack.on{opacity:1;pointer-events:auto}
-#drawer{position:fixed;left:50%;bottom:0;z-index:20;width:min(100%,560px);background:var(--panel);border:1px solid var(--edge);border-bottom:0;border-radius:14px 14px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));max-height:78%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transform:translate(-50%,105%);transition:transform .25s ease}
+#drawer{position:fixed;left:50%;bottom:0;z-index:20;width:min(100%,560px);background:var(--panel);border:1px solid var(--edge);border-bottom:0;border-radius:8px 8px 0 0;padding:8px 14px calc(14px + env(safe-area-inset-bottom));max-height:78%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transform:translate(-50%,105%);transition:transform .25s ease}
 #drawer.open{transform:translate(-50%,0)}
 #drawerTabs{gap:0}
 #drawerTabs button{min-width:110px;border-radius:0}
-#drawerTabs button:first-child{border-radius:6px 0 0 6px}
-#drawerTabs button:last-child{border-radius:0 6px 6px 0}
+#drawerTabs button:first-child{border-radius:3px 0 0 3px}
+#drawerTabs button:last-child{border-radius:0 3px 3px 0}
 #pals{display:flex;flex-direction:column;gap:16px;width:100%}
 #pals[hidden],#filters[hidden],#presets[hidden]{display:none}
 /* Presets: a save row, the list, and export and import */
 #presets{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left}
 #presets .row{justify-content:center}
-#presetName{flex:1;min-width:0;background:#0b0f0b;color:var(--ink);border:1px solid var(--edge);border-radius:4px;padding:9px 10px;font:inherit}
+#presetName{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:3px;padding:9px 10px;font:inherit}
 #presetList{display:flex;flex-direction:column;gap:8px}
 #presetList:empty::before{content:'No presets yet. Set up a look, then tap Save current look.';color:var(--dim);font-size:12px;text-align:center;padding:12px 0}
 .preset{display:flex;align-items:center;gap:6px}
@@ -84,19 +85,56 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .gname{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .grid,#filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .grid button,#filters button{white-space:nowrap;flex:0 0 calc(33.333% - 6px);padding:10px 4px;text-align:center}
-#pals button.fav::before{content:'★ ';color:#f5e800}
-#vbase{width:100%;font:inherit;color:var(--ink);background:#1a241a;border:1px solid var(--edge);padding:10px;border-radius:4px}
-#favBar button.fav::before{content:'★ ';color:#f5e800}
+#pals button.fav::before{content:'★ ';color:var(--accent)}
+#vbase{width:100%;font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);padding:10px;border-radius:3px}
+#favBar button.fav::before{content:'★ ';color:var(--accent)}
 #closeStyles{min-width:140px}
 #adjust{display:flex;flex-direction:column;gap:10px}
 .adjsec{display:flex;flex-direction:column;gap:10px}
 #adjTabs{gap:0}
 #adjTabs button{min-width:84px;border-radius:0}
-#adjTabs button:first-child{border-radius:6px 0 0 6px}
-#adjTabs button:last-child{border-radius:0 6px 6px 0}
-#styleName{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#000c;color:var(--ink);padding:6px 14px;border-radius:16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5;white-space:nowrap}
+#adjTabs button:first-child{border-radius:3px 0 0 3px}
+#adjTabs button:last-child{border-radius:0 3px 3px 0}
+#styleName{display:none;position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#000c;color:var(--ink);padding:6px 14px;border-radius:16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5;white-space:nowrap}
 #styleName.on{opacity:1}
-#backLive{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;background:#000c;border-radius:16px;padding:8px 16px;white-space:nowrap}
+#backLive{position:absolute;top:14px;left:12px;z-index:6;background:#0b1220cc;border-radius:3px;padding:8px 14px;white-space:nowrap}
+/* Swipe layout: a big picture, the style name over it, then the shutter row and four buttons */
+#topBar{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:8px}
+#topBar button,#styleBar button.ar{background:#0b1220cc;min-height:40px}
+#styleBar{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:36px 12px 10px;background:linear-gradient(transparent,#0b1220d9);display:flex;align-items:center;justify-content:center;gap:16px;pointer-events:none}
+#styleBar>*{pointer-events:auto}
+#styleBar button.ar{width:44px;height:44px;padding:0;font-size:22px;line-height:1}
+#styleBtn{background:none;border:none;text-align:center;line-height:1.25;width:min(220px,50%);padding:4px}
+#sbName{display:block;font-size:21px;font-weight:600}
+#sbSub{display:block;font-size:12px;color:#cdd8ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controls{max-height:none}
+#panel{padding:0 14px;gap:8px;flex:0 0 auto;overflow:visible}
+#panel:empty,#panel:not(:has(:not([hidden]):not(#favWrap))){display:none}
+#favWrap{display:none}
+#navRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+#navRow button{height:52px;font-weight:500}
+#bottomRow{border-top:0;grid-template-columns:1fr auto 1fr;padding:8px 24px;gap:12px}
+#bottomRow .side{display:flex;align-items:center}
+#bottomRow .side.l{justify-content:flex-start}
+#bottomRow .side.r{justify-content:flex-end}
+#bottomRow .side button{width:84px;height:44px;gap:6px;font-size:14px}
+#bottomRow #save{display:none}
+body.isFrozen #bottomRow #flip{display:none}
+body.isFrozen #bottomRow #save{display:flex}
+#adjSheet{position:fixed;left:50%;bottom:0;z-index:20;width:min(100%,560px);height:calc(var(--sh-a,50vh));background:var(--panel);border:1px solid var(--edge);border-bottom:0;border-radius:8px 8px 0 0;display:flex;flex-direction:column;transform:translate(-50%,105%);transition:transform .25s;padding:0 14px calc(10px + env(safe-area-inset-bottom))}
+#adjSheet.open{transform:translate(-50%,0)}
+#adjSheet .sheetHead{flex:none;display:flex;align-items:center;justify-content:space-between;height:52px}
+#adjSheet .sheetHead b{font-size:18px}
+#adjSheet #adjust{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+body.sheet-d{--sh:62vh}
+body.sheet-a{--sh:50vh}
+@media (orientation: portrait){
+  body.sheet-d #controls,body.sheet-a #controls{display:none}
+  #stage{margin-bottom:var(--sh)}
+}
+#drawer{height:62vh;max-height:none}
+#drawerBack{display:none}
+#rndRow{display:none}
 /* Seven crop ratios fit on one line */
 /* Bottom row: two buttons, the shutter and two buttons, evenly spaced */
 #bottomRow{display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;gap:8px;align-items:center;padding:8px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--edge);flex:0 0 auto}
@@ -106,16 +144,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #rec .dot{color:#e53030}
 #rec .stop,#rec.rec-on .dot{display:none}
 #rec.rec-on .stop{display:inline-flex}
-#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000c;color:var(--ink);padding:8px 14px;border-radius:16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0b1220cc;color:var(--ink);padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 /* Landscape: controls move to a side panel so the picture gets the full height */
 @media (orientation: landscape) and (max-height: 600px) {
   body{flex-direction:row}
-  #controls{width:54%;max-height:100%;border-top:0;border-left:1px solid var(--edge);flex-direction:row}
-  /* The shutter row becomes a vertical strip on the outer edge, as on most phone cameras */
-  #bottomRow{display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;width:84px;border-top:0;border-left:1px solid var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom));padding-right:calc(8px + env(safe-area-inset-right));overflow-y:auto}
-  #bottomRow button{width:100%;flex:0 0 auto}
-  #bottomRow #shoot{width:66px;height:66px;align-self:center}
+  #controls{width:270px;max-height:100%;border-top:0;border-left:1px solid var(--edge);flex-direction:column;justify-content:center;gap:6px;overflow-y:auto;padding-right:env(safe-area-inset-right)}
+  #panel{padding:0 10px}
+  #bottomRow{padding:4px 10px;gap:8px}
+  #bottomRow .side button{width:76px}
+  #navRow{grid-template-columns:1fr 1fr;padding:4px 10px 8px}
+  #navRow button{height:44px}
+  #drawer,#adjSheet{height:84vh}
 }
 </style>
 </head>
@@ -124,6 +164,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
+  <div id="topBar"><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
 <div id="flash"></div>
@@ -138,12 +180,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="row" id="favWrap">
     <div id="favBar"></div>
-    <div class="row"><button id="openStyles" aria-expanded="false">More styles ▴</button><button id="openFilters" aria-expanded="false">Filter ▴</button><button id="openPresets" aria-expanded="false">Presets ▴</button><button id="reroll" hidden aria-label="New random colours" title="New random colours" style="padding:7px 10px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></button></div>
   </div>
-  <div class="row"><button id="adjBtn" aria-pressed="true">Adjust ▴</button></div>
+</div>
+<div id="bottomRow">
+    <div class="side l"><button id="flip" aria-label="Flip camera" title="Flip camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></svg><span>Flip</span></button><button id="save" aria-label="Save PNG" title="Save PNG"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg><span>Save</span></button></div>
+    <button id="shoot" aria-label="Take photo" title="Take photo"></button>
+    <div class="side r"><button id="rec" aria-label="Record video" title="Record video"><span class="dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg></span><span class="stop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg></span><span>Video</span></button></div>
+  </div>
+  <div id="navRow"><button id="openStyles" aria-expanded="false">Styles</button><button id="openFilters" aria-expanded="false">Filter</button><button id="adjBtn" aria-expanded="false">Adjust</button><button id="openPresets" aria-expanded="false">Presets</button></div>
+</div>
+<div id="adjSheet" aria-hidden="true">
+  <div class="sheetHead"><b>Adjust</b><button id="adjDone" aria-pressed="true">Done</button></div>
   <div id="adjust">
   <div class="row" id="adjTabs"><button data-adj="pixels" aria-pressed="true">Pixels</button><button data-adj="tone" aria-pressed="false">Tone</button><button data-adj="screen" aria-pressed="false" id="adjScreenTab">Screen</button><button data-adj="text" aria-pressed="false" id="adjTextTab">Text</button><button data-adj="lines" aria-pressed="false" id="adjLinesTab" hidden>Lines</button></div>
   <div class="adjsec" id="adjPixels">
+  <div class="row"><button id="dither" aria-pressed="true" aria-label="Dither on" title="Dither on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="5" height="5" fill="currentColor"/><rect x="14" y="4" width="5" height="5" fill="currentColor"/><rect x="9" y="9" width="5" height="5" fill="currentColor"/><rect x="4" y="14" width="5" height="5" fill="currentColor"/><rect x="14" y="14" width="5" height="5" fill="currentColor"/></svg></button></div>
   <div class="row spread"><span class="dim">Resolution</span><span class="dim" id="resLabel">160 px wide</span></div>
   <input type="range" id="res" min="32" max="768" step="8" value="160">
   <div class="row" id="sizes"><button data-size="64">64 px</button><button data-size="128">128 px</button><button data-size="256">256 px</button></div>
@@ -207,19 +258,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   </div>
 </div>
-<div class="row spread" id="bottomRow">
-    <button id="dither" aria-pressed="true" aria-label="Dither on" title="Dither on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="5" height="5" fill="currentColor"/><rect x="14" y="4" width="5" height="5" fill="currentColor"/><rect x="9" y="9" width="5" height="5" fill="currentColor"/><rect x="4" y="14" width="5" height="5" fill="currentColor"/><rect x="14" y="14" width="5" height="5" fill="currentColor"/></svg></button>
-    <button id="flip" aria-label="Flip camera" title="Flip camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4"/></svg></button>
-    <button id="shoot" aria-label="Take photo" title="Take photo"></button>
-    <button id="rec" aria-label="Record video" title="Record video"><span class="dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg></span><span class="stop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg></span></button>
-    <button id="save" aria-label="Save PNG" title="Save PNG"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></button>  </div>
-</div>
-</div>
 <video id="cam" playsinline muted autoplay style="display:none"></video>
 <div id="drawerBack"></div>
 <div id="drawer" aria-hidden="true">
   <div class="row" id="drawerTabs"><button data-tab="styles" aria-pressed="true">Styles</button><button data-tab="filters" aria-pressed="false">Filters</button><button data-tab="presets" aria-pressed="false">Presets</button></div>
-  <div class="row" id="rndRow"><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <button id="reroll" hidden aria-label="New random colours" title="New random colours" style="padding:7px 10px;align-self:center"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg></button>
   <span class="dim" id="drawerHint">Long-press a style to pin it</span>
   <div id="pals">
     <div class="group"><div class="gname">Basics</div><div class="grid"><button data-pal="original" aria-pressed="false">Original</button><button data-pal="mono" aria-pressed="false">1-bit</button><button data-pal="mono2" aria-pressed="false">1-bit Diffuse</button><button data-pal="atkinson" aria-pressed="false">1-bit Atkinson</button><button data-pal="bluen" aria-pressed="false">Blue noise</button><button data-pal="dot" aria-pressed="false">Dot matrix</button></div></div>
@@ -258,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="row" id="presetNameRow" hidden><input id="presetName" type="text" maxlength="40" placeholder="Preset name" aria-label="Preset name" autocomplete="off"><button id="presetOk">Save</button><button id="presetCancel">Cancel</button></div>
     <div id="presetList"></div>
   </div>
-  <button id="closeStyles">Close</button>
+  <button id="closeStyles" aria-pressed="true">Done</button>
 </div>
 <script>
 // Hex helpers for the generated palettes
@@ -813,6 +856,7 @@ function toggleFreeze() {
     shootBtn.classList.remove('frozen');
     shootBtn.title = 'Take photo';
     document.getElementById('backLive').hidden = true;
+    document.body.classList.remove('isFrozen');
     return;
   }
   if (!(cam.readyState >= 2 && cam.videoWidth)) return;
@@ -825,6 +869,7 @@ function toggleFreeze() {
   shootBtn.classList.add('frozen');
   shootBtn.title = 'Retake';
   document.getElementById('backLive').hidden = false;
+  document.body.classList.add('isFrozen');
   flashNow();
 }
 
@@ -2656,18 +2701,33 @@ document.querySelectorAll('#pals button').forEach(b => b.addEventListener('click
   renderFavBar();
   setResMode();
   persist();
-  closeDrawer();
 }));
 
 // Marks the chosen style in both the drawer and the favourites bar
 function markPal() {
   document.querySelectorAll('#pals button, #favBar button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pal === pal)));
+  updateStyleBar();
 }
+// The style bar over the picture: the style's name, its group and the filter in use
+var sbReady = false; // set once the style list exists
+function updateStyleBar() {
+  if (!sbReady) return;
+  const b = palRow.querySelector(`button[data-pal="${pal}"]`);
+  if (!b) return;
+  const g = b.closest('.group'), gn = g && g.querySelector('.gname');
+  const fb = document.querySelector(`#filters button[data-filter="${filterName}"]`);
+  document.getElementById('sbName').textContent = b.textContent;
+  document.getElementById('sbSub').textContent = (gn ? gn.textContent : '') + ' · ' + (filterName === 'none' || !fb ? 'no filter' : fb.textContent);
+}
+document.getElementById('prevStyle').addEventListener('click', () => stepStyle(-1));
+document.getElementById('nextStyle').addEventListener('click', () => stepStyle(1));
+document.getElementById('styleBtn').addEventListener('click', () => openDrawer(true, 'styles'));
 
 // Favourite styles: long-press a style to pin it or unpin it. Pinned styles stay in the bar at the bottom of the panel
 const favs = new Set(SAVED.favs || []);
 const favBar = document.getElementById('favBar');
 const palRow = document.getElementById('pals');
+sbReady = true;
 let holdTimer = 0, suppressClick = false;
 function attachHold(b) {
   b.addEventListener('pointerdown', () => {
@@ -2722,8 +2782,18 @@ function showTab(tab) {
   document.getElementById('presets').hidden = tab !== 'presets';
   document.getElementById('drawerHint').textContent = tab === 'styles' ? 'Long-press a style to pin it' : tab === 'filters' ? 'Pick a filter' : 'Tap a preset to load it';
 }
+let sheetOpen = null; // 'd' for the style, filter and preset drawer, 'a' for Adjust
+function setSheet(v) {
+  sheetOpen = v;
+  document.body.classList.toggle('sheet-d', v === 'd');
+  document.body.classList.toggle('sheet-a', v === 'a');
+  document.getElementById('adjSheet').classList.toggle('open', v === 'a');
+  document.getElementById('adjSheet').setAttribute('aria-hidden', String(v !== 'a'));
+  document.getElementById('adjBtn').setAttribute('aria-expanded', String(v === 'a'));
+}
 function openDrawer(open, tab) {
   if (open && tab) showTab(tab);
+  if (open) setSheet('d'); else if (sheetOpen === 'd') setSheet(null);
   drawer.classList.toggle('open', open);
   drawerBack.classList.toggle('on', open);
   drawer.setAttribute('aria-hidden', String(!open));
@@ -2813,8 +2883,8 @@ const fxEls = [];
 
 function updateFilterBtn() {
   const b = document.querySelector(`#filters button[data-filter="${filterName}"]`);
-  document.getElementById('openFilters').textContent = (filterName === 'none' || !b ? 'Filter' : b.textContent) + ' ▴';
   document.getElementById('reroll').hidden = filterName !== 'random';
+  updateStyleBar();
 }
 updateFilterBtn();
 document.querySelectorAll('#filters button').forEach(b => {
@@ -2867,14 +2937,9 @@ flipBtn.addEventListener('click', () => {
   startCamera();
 });
 
-// Collapsible adjustments: resolution and the colour sliders sit behind the Adjust button
-const adjBtn = document.getElementById('adjBtn');
-adjBtn.addEventListener('click', () => {
-  const open = document.getElementById('adjust').hidden;
-  document.getElementById('adjust').hidden = !open;
-  adjBtn.setAttribute('aria-pressed', String(open));
-  adjBtn.textContent = open ? 'Adjust ▴' : 'Adjust ▾';
-});
+// Adjust is a sheet under the picture; the picture stays live above it
+document.getElementById('adjBtn').addEventListener('click', () => { if (sheetOpen === 'd') drawer.classList.remove('open'), drawerBack.classList.remove('on'); setSheet(sheetOpen === 'a' ? null : 'a'); });
+document.getElementById('adjDone').addEventListener('click', () => setSheet(null));
 
 // Tabs inside Adjust: Pixels (size and crop), Tone (the sliders), Screen (display effects), Text (character sets, ASCII styles only)
 function showAdjTab(tab) {
@@ -3161,6 +3226,7 @@ stage.addEventListener('pointerup', endPointer);
 stage.addEventListener('pointercancel', endPointer);
 
 window.addEventListener('resize', fit);
+if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(stage);
 
 // ---- Screen effects: drawn by a small WebGL shader at screen size, over the low-res picture ----
 // The picture is sampled in whole pixels, so it stays crisp. Effects: scanlines, phosphor mask, pixel grid, round pixels, bleed, glow, RGB split, vignette, film grain
