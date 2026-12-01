@@ -417,6 +417,10 @@ let pal = SAVED.pal || 'gameboy', dither = SAVED.dither !== false, facing = SAVE
 const FX_DEFS = [['scan', 'Scanlines'], ['mask', 'Phosphor mask'], ['grid', 'Pixel grid'], ['shape', 'Round pixels'], ['bleed', 'Bleed'], ['chroma', 'Chroma smear'], ['bloom', 'Glow'], ['split', 'RGB split'], ['vig', 'Vignette'], ['grain', 'Film grain']];
 const fxParams = {};
 for (const [k] of FX_DEFS) fxParams[k] = Math.min(1, Math.max(0, +((SAVED.fx || {})[k]) || 0));
+// Live frames: the camera delivers about 30 pictures a second but the screen refreshes 60 times, so a picture is only processed when the camera has a new one
+let viewStamp = 0, fxStampDone = -1; // viewStamp counts changes to the picture, so the overlay and the recorder can skip repeats
+let camNewFrame = true, camCT = -1, camLastUse = 0;
+const HAS_RVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
 let fxStale = true, fxBroken = false; // fxStale: the overlay needs redrawing even though the picture is still
 let dirty = true; // a frozen photo is only reprocessed when this is set
 let filterName = (SAVED.filter in FILTERS) ? SAVED.filter : 'none';
@@ -844,7 +848,7 @@ const ASCII_SETS = {
   sanskrit: ' अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह ळ अं अः कः कं क्ष ज्ञ त्र श्र क्त त्त त्य त्व त्म द्ध द्य द्व द्म ध्य न्त न्द न्न प्र ब्र म्य ष्ट ष्ण स्त स्य स्थ स्न ह्म ह्न का कि की कु कू कृ के कै को कौ । ॥ ॐ'.split(' ').map(x => x || ' '),
 };
 let ASCII_RAMP = [...ASCII_CANDIDATES]; // a list, because one glyph can be several characters (a letter plus its vowel mark)
-let asciiAtlas = null, asciiOut = null, asciiLut = null, asciiCands = null, asciiAlpha = null, asciiBuf = null;
+let asciiAtlas = null, asciiOut = null, asciiLut = null, asciiCands = null, asciiAlpha = null, asciiBuf = null, asciiBuf32 = null;
 // Draws one glyph centred on (x, y). A glyph wider than its cell, such as a joined consonant, is squeezed to fit
 function drawGlyph(c, ch, x, y, cw) {
   const w = c.measureText(ch).width;
@@ -948,9 +952,10 @@ function cellFrame(src, sw, sh) {
     if (!asciiBuf || asciiBuf.length !== W * H * 4) {
       asciiBuf = new Uint8ClampedArray(W * H * 4);
       for (let i = 3; i < asciiBuf.length; i += 4) asciiBuf[i] = 255;
+      asciiBuf32 = new Uint32Array(asciiBuf.buffer);
     }
     const buf = asciiBuf;
-    for (let i = 0; i < buf.length; i += 4) { buf[i] = 0; buf[i+1] = 0; buf[i+2] = 0; } // black background
+    asciiBuf32.fill(0xff000000); // black background
     for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < cols; cx++) {
       // Colour mode: the glyph must make up the source brightness out of the cell colour's actual brightness
       const target = colour ? lum(cx, cy) / Math.max(1, bl[cy * cols + cx]) * 235 : lum(cx, cy);
@@ -1173,24 +1178,37 @@ const ZZT_SATURATION = 2.5;
 // The EGA greys (black, the two greys and white) are the usual fallback for muted pixels. For a sample with real colour,
 // they get a penalty so a coloured entry wins unless the sample is close to grey
 const ZZT_GREY_PENALTY = 6000, ZZT_CHROMA = 25;
+let zztLast = -1, zztLR = -1, zztLG = -1, zztLB = -1, zztLP = null; // the previous sample and its answer: flat areas repeat the same colour
 function zztNearest(r, g, b, P) {
+  if (r === zztLR && g === zztLG && b === zztLB && P === zztLP) return zztLast;
+  // The palette as flat numbers, made once per palette
+  let F = P.zqFlat; // (not .flat, which arrays already have)
+  if (!F) F = P.zqFlat = {rgb: Int16Array.from(P.flatMap(c => c)), grey: Uint8Array.from(P, c => c[0] === c[1] && c[1] === c[2] ? 1 : 0)};
   // Boost the colour toward saturated, written out so no array is made for every sample
   const y = 0.299 * r + 0.587 * g + 0.114 * b;
   const R = Math.max(0, Math.min(255, y + ZZT_SATURATION * (r - y)));
   const G = Math.max(0, Math.min(255, y + ZZT_SATURATION * (g - y)));
   const B = Math.max(0, Math.min(255, y + ZZT_SATURATION * (b - y)));
-  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+  const coloured = Math.max(r, g, b) - Math.min(r, g, b) > ZZT_CHROMA, rgb = F.rgb, grey = F.grey, n = P.length;
   let best = 0, bd = Infinity;
-  for (let k = 0; k < P.length; k++) {
-    const c = P[k];
-    let d = (R - c[0]) ** 2 + (G - c[1]) ** 2 + (B - c[2]) ** 2;
+  for (let k = 0, j = 0; k < n; k++, j += 3) {
+    // Stop as soon as the partial distance already loses (the penalty only ever adds to it)
+    let d = (R - rgb[j]) ** 2;
+    if (d >= bd) continue;
+    d += (G - rgb[j+1]) ** 2;
+    if (d >= bd) continue;
+    d += (B - rgb[j+2]) ** 2;
     // A grey entry is one whose three channels are equal
-    if (chroma > ZZT_CHROMA && c[0] === c[1] && c[1] === c[2]) d += ZZT_GREY_PENALTY;
+    if (coloured && grey[k]) d += ZZT_GREY_PENALTY;
     if (d < bd) { bd = d; best = k; }
   }
+  zztLR = r; zztLG = g; zztLB = b; zztLP = P; zztLast = best;
   return best;
 }
-let zztBuf = null, zztSrc = null;
+// Each shade as a ready-made mask of lit pixels, so drawing a character needs no per-pixel function calls
+const ZZT_MASKS = [0, 1, 2, 3, 4].map(k => { const m = new Uint8Array(ZZT_CW * ZZT_CH); for (let y = 0; y < ZZT_CH; y++) for (let x = 0; x < ZZT_CW; x++) m[y * ZZT_CW + x] = zztOn(k, x, y); return m; });
+const packRgb = c => 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]; // one opaque pixel as a single 32-bit number (little-endian, as every browser here is)
+let zztBuf = null, zztBuf32 = null, zztSrc = null;
 const zq = new Uint8Array(4), zcount = new Uint8Array(64); // the four samples of a character, and how often each colour occurs
 // ZZT-R: characters are still matched to the true colours, but shown in a shuffled palette. Black stays black,
 // as in the ZX shuffle. The seed changes when the style is tapped again
@@ -1225,9 +1243,11 @@ function zztFrame(src, sw, sh, P = ZZT_EGA, shuffle = false) {
   if (!zztBuf || zztBuf.length !== W * H * 4) {
     zztBuf = new Uint8ClampedArray(W * H * 4);
     for (let i = 3; i < zztBuf.length; i += 4) zztBuf[i] = 255;
+    zztBuf32 = new Uint32Array(zztBuf.buffer);
   }
-  const buf = zztBuf;
+  const buf = zztBuf, buf32 = zztBuf32;
   const show = shuffle ? zztShow(P) : P; // once per frame, not per character
+  const showP = show.map(packRgb);
   for (let cy = 0; cy < rows; cy++) for (let cx = 0; cx < cols; cx++) {
     // The four samples of this character, each snapped to the palette
     for (let k = 0; k < 4; k++) {
@@ -1245,12 +1265,9 @@ function zztFrame(src, sw, sh, P = ZZT_EGA, shuffle = false) {
       if (k === 0 || zcount[c] > zcount[fg] || (zcount[c] === zcount[fg] && c < fg)) { fg = c; k = zcount[c]; }
     }
     for (let j = 0; j < 4; j++) zcount[zq[j]] = 0;
-    const bgC = show[bg], fgC = show[fg];
-    for (let y = 0; y < ZZT_CH; y++) for (let x = 0; x < ZZT_CW; x++) {
-      const o = ((cy * ZZT_CH + y) * W + cx * ZZT_CW + x) * 4;
-      const c = zztOn(fg === bg ? 0 : k, x, y) ? fgC : bgC;
-      buf[o] = c[0]; buf[o+1] = c[1]; buf[o+2] = c[2];
-    }
+    const mask = ZZT_MASKS[fg === bg ? 0 : k], fgP = showP[fg], bgP = showP[bg];
+    let o = cy * ZZT_CH * W + cx * ZZT_CW, mi = 0;
+    for (let y = 0; y < ZZT_CH; y++, o += W) for (let x = 0; x < ZZT_CW; x++) buf32[o + x] = mask[mi++] ? fgP : bgP;
   }
   vctx.putImageData(new ImageData(buf, W, H), 0, 0);
   setResText(cols + ' cols');
@@ -1277,12 +1294,13 @@ function sampleCells(src, sw, sh, cols, nx, ny, cw, ch) {
   if (view.width !== W || view.height !== H) { view.width = W; view.height = H; fit(); }
   return { data, gc, gr, rows, W, H };
 }
-let textBuf = null;
-// A pixel buffer for the view, kept between frames
+let textBuf = null, textBuf32 = null;
+// A pixel buffer for the view, kept between frames (textBuf32 is the same memory as 32-bit pixels)
 function textBuffer(W, H) {
   if (!textBuf || textBuf.length !== W * H * 4) {
     textBuf = new Uint8ClampedArray(W * H * 4);
     for (let i = 3; i < textBuf.length; i += 4) textBuf[i] = 255;
+    textBuf32 = new Uint32Array(textBuf.buffer);
   }
   return textBuf;
 }
@@ -1291,6 +1309,7 @@ function textBuffer(W, H) {
 // Up to 80 columns (the real thing is 40)
 const TELE_RGB = [[0,0,0],[255,0,0],[0,255,0],[255,255,0],[0,0,255],[255,0,255],[0,255,255],[255,255,255]]; // bit 0 red, bit 1 green, bit 2 blue
 const TELE_CW = 6, TELE_CH = 9;
+const TELE_PACK = TELE_RGB.map(c => 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]);
 function teleFrame(src, sw, sh) {
   const cols = Math.min(resNow(), 80);
   const g = sampleCells(src, sw, sh, cols, 2, 3, TELE_CW, TELE_CH);
@@ -1317,10 +1336,8 @@ function teleFrame(src, sw, sh) {
       const c = q[k], on = fg !== bg && (c === fg || (c !== bg && popcount3(c ^ fg) < popcount3(c ^ bg)));
       const col = on ? F : B;
       const x0 = cx * TELE_CW + (k & 1) * 3, y0 = cy * TELE_CH + (k >> 1) * 3;
-      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
-        const o = ((y0 + y) * g.W + x0 + x) * 4;
-        buf[o] = col[0]; buf[o+1] = col[1]; buf[o+2] = col[2];
-      }
+      const cp = TELE_PACK[on ? fg : bg];
+      for (let y = 0, o = y0 * g.W + x0; y < 3; y++, o += g.W) { textBuf32[o] = cp; textBuf32[o+1] = cp; textBuf32[o+2] = cp; }
     }
     for (let k = 0; k < 6; k++) cnt[q[k]] = 0;
   }
@@ -1360,6 +1377,15 @@ const PET_MASKS = [], PET_COV = [];
     PET_COV.push(c);
   }
 })();
+// For each character, the samples it covers and by how much (the rest are zero and can be skipped)
+// A character and its inverse always score exactly the same when the two colours are free (the same two terms added in the other
+// order), and the lower number wins a tie, so only the lower of each pair needs scoring
+const PET_LOW = (() => {
+  const at = new Map(PET_MASKS.map((m, i) => [m.join(''), i]));
+  return PET_MASKS.map((m, i) => i).filter(i => at.get(PET_MASKS[i].map(v => 1 - v).join('')) > i);
+})();
+const PET_ALL = PET_MASKS.map((m, i) => i);
+const PET_IDX = PET_COV.map(c => Uint8Array.from([...c.keys()].filter(k => c[k] !== 0))), PET_W = PET_COV.map((c, m) => Float32Array.from(PET_IDX[m], k => c[k]));
 // Squared error between the 16 samples and a character drawn in colours F and B (each sample shows its covered share of F)
 function petError(cov, F, B, sr, sg, sb) {
   let e = 0;
@@ -1417,16 +1443,17 @@ function petFrame(src, sw, sh, strict) {
     // The best character is the one that leaves the least squared error between the samples and their two colours.
     // For a mask covering a share of each sample, that is the same as making |sum of covered|^2 / covered weight big
     let best = 0, bestScore = -Infinity;
-    for (let m = 0; m < PET_COV.length; m++) {
-      const cov = PET_COV[m];
-      let wf = 0, fr = 0, fg = 0, fb = 0, fq = 0, fd = 0;
-      for (let k = 0; k < 16; k++) { const c = cov[k]; wf += c; fr += c * sr[k]; fg += c * sg[k]; fb += c * sb[k]; fq += c * sq[k]; if (strict) fd += c * sd[k]; }
-      let score;
+    const cands = strict ? PET_ALL : PET_LOW, nc = cands.length;
+    for (let ci = 0; ci < nc; ci++) {
+      const m = cands[ci], ix = PET_IDX[m], wt = PET_W[m], nz = ix.length; // only the samples the character covers, as the rest add nothing
+      let wf = 0, fr = 0, fg = 0, fb = 0, fq = 0, fd = 0, score;
       if (strict) {
+        for (let t = 0; t < nz; t++) { const k = ix[t], c = wt[t]; wf += c; fr += c * sr[k]; fg += c * sg[k]; fb += c * sb[k]; fq += c * sq[k]; fd += c * sd[k]; }
         // Error = background error on the uncovered part + foreground variance on the covered part (smaller is better)
         const fgErr = wf > 1e-6 ? fq - (fr * fr + fg * fg + fb * fb) / wf : 0;
         score = -((td - fd) + fgErr);
       } else {
+        for (let t = 0; t < nz; t++) { const k = ix[t], c = wt[t]; wf += c; fr += c * sr[k]; fg += c * sg[k]; fb += c * sb[k]; }
         const wb = 16 - wf, br = tr - fr, bgn = tg - fg, bb = tb - fb;
         score = (wf > 1e-6 ? (fr * fr + fg * fg + fb * fb) / wf : 0) + (wb > 1e-6 ? (br * br + bgn * bgn + bb * bb) / wb : 0);
       }
@@ -1446,10 +1473,8 @@ function petFrame(src, sw, sh, strict) {
       const mix = petMixPair(tr / 16, tg / 16, tb / 16), mc = PET_COV[PET_CHECK];
       if (petError(PET_COV[best], F, B, sr, sg, sb) > petError(mc, P[mix[0]], P[mix[1]], sr, sg, sb)) { mask = PET_MASKS[PET_CHECK]; F = P[mix[0]]; B = P[mix[1]]; }
     }
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-      const o = ((cy * 8 + y) * g.W + cx * 8 + x) * 4, c = mask[y * 8 + x] ? F : B;
-      buf[o] = c[0]; buf[o+1] = c[1]; buf[o+2] = c[2];
-    }
+    const fP = 0xff000000 | (F[2] << 16) | (F[1] << 8) | F[0], bP = 0xff000000 | (B[2] << 16) | (B[1] << 8) | B[0];
+    for (let y = 0, o = cy * 8 * g.W + cx * 8; y < 8; y++, o += g.W) for (let x = 0; x < 8; x++) textBuf32[o + x] = mask[y * 8 + x] ? fP : bP;
   }
   vctx.putImageData(new ImageData(buf, g.W, g.H), 0, 0);
   setResText(cols + ' cols');
@@ -1602,19 +1627,31 @@ function ps1(d, w, h, at, facet) {
     fr = fr / fn * lit; fg = fg / fn * lit; fb = fb / fn * lit;
     const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2))), maxX = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
     const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2))), maxY = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
-    for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
-      const px = x + 0.5, py = y + 0.5;
-      const l0 = ((y1 - y2) * (px - x2) + (x2 - x1) * (py - y2)) / den, l1 = ((y2 - y0) * (px - x2) + (x0 - x2) * (py - y2)) / den, l2 = 1 - l0 - l1;
-      if (l0 < -0.03 || l1 < -0.03 || l2 < -0.03) continue;
-      const i = (y * w + x) * 4, off = dither ? (BAYER[((y & 3) << 2) | (x & 3)] - 7.5) * 0.5 : 0;
-      for (let k = 0; k < 3; k++) {
-        const gour = VC[a*3+k] * l0 + VC[b*3+k] * l1 + VC[c*3+k] * l2, flat = k === 0 ? fr : k === 1 ? fg : fb;
-        const shaded = flat * FLAT + gour * (1 - FLAT);
-        const v = Math.min(255, Math.max(0, (shaded * (1 - TEX) + s[i+k] * TEX - 128) * 1.12 + 128 + off));
-        const q = v >> 3; // 5 bits a channel, as the console stored it
-        d[i+k] = (q << 3) | (q >> 2);
+    // Each channel's colour is a flat part plus a gentle slope across the triangle, so it is worked out once per triangle
+    // as base + slopeA * l0 + slopeB * l1, and the two weights are stepped along each row instead of recomputed
+    const inv = 1 / den, K = 1.12 * (1 - TEX), G = 1 - FLAT, dl0 = (y1 - y2) * inv, dl1 = (y2 - y0) * inv;
+    const ba = new Float64Array(3), bb = new Float64Array(3), bc = new Float64Array(3), fl = [fr, fg, fb];
+    for (let k = 0; k < 3; k++) {
+      const c0 = VC[a*3+k], c1 = VC[b*3+k], c2 = VC[c*3+k];
+      ba[k] = (fl[k] * FLAT + c2 * G) * K + 128 - 128 * 1.12;
+      bb[k] = (c0 - c2) * G * K; bc[k] = (c1 - c2) * G * K;
+    }
+    const T = 1.12 * TEX;
+    for (let y = minY; y <= maxY; y++) {
+      const py = y + 0.5, px0 = minX + 0.5;
+      let l0 = ((y1 - y2) * (px0 - x2) + (x2 - x1) * (py - y2)) * inv, l1 = ((y2 - y0) * (px0 - x2) + (x0 - x2) * (py - y2)) * inv;
+      for (let x = minX; x <= maxX; x++, l0 += dl0, l1 += dl1) {
+        const l2 = 1 - l0 - l1;
+        if (l0 < -0.03 || l1 < -0.03 || l2 < -0.03) continue;
+        const i = (y * w + x) * 4, off = dither ? (BAYER[((y & 3) << 2) | (x & 3)] - 7.5) * 0.5 : 0;
+        for (let k = 0; k < 3; k++) {
+          let v = ba[k] + bb[k] * l0 + bc[k] * l1 + s[i+k] * T + off;
+          v = v < 0 ? 0 : v > 255 ? 255 : v;
+          const q = v >> 3; // 5 bits a channel, as the console stored it
+          d[i+k] = (q << 3) | (q >> 2);
+        }
+        d[i+3] = 255;
       }
-      d[i+3] = 255;
     }
   };
   for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
@@ -1645,15 +1682,18 @@ function boxRow(A, w, h, r) {
     for (let x = 0; x < w; x++) { A[o + x] = s / k; s += t[Math.min(w - 1, x + r + 1)] - t[Math.max(0, x - r)]; }
   }
 }
+let compBuf = null; // kept between frames
 // ---- Composite video: colour carried on the same wire as the brightness, so it bleeds, and edges throw off crawling dots ----
 function composite(d, w, h, at) {
   const now = at !== undefined ? at : performance.now(), frame = Math.floor(now / 33), par = frame & 1;
-  const n = w * h, Y = new Float32Array(n), I = new Float32Array(n), Q = new Float32Array(n);
+  const n = w * h;
+  if (!compBuf || compBuf.length !== n * 4) compBuf = new Float32Array(n * 4); // kept between frames
+  const Y = compBuf.subarray(0, n), I = compBuf.subarray(n, 2 * n), Q = compBuf.subarray(2 * n, 3 * n), edge = compBuf.subarray(3 * n);
   for (let p = 0, i = 0; p < n; p++, i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
     Y[p] = 0.299 * r + 0.587 * g + 0.114 * b; I[p] = 0.596 * r - 0.274 * g - 0.322 * b; Q[p] = 0.211 * r - 0.523 * g + 0.312 * b;
   }
-  const edge = new Float32Array(n);
+  edge.fill(0);
   for (let y = 0; y < h; y++) for (let x = 1; x < w - 1; x++) { const p = y * w + x; edge[p] = Math.min(90, Math.abs(Y[p+1] - Y[p-1])) / 90; }
   boxRow(I, w, h, Math.max(1, Math.round(w / 80))); // colour has far less bandwidth than brightness
   boxRow(Q, w, h, Math.max(2, Math.round(w / 50)));
@@ -1662,9 +1702,10 @@ function composite(d, w, h, at) {
     let prev = Y[o];
     for (let x = 0; x < w; x++) { const cur = Y[o + x]; Y[o + x] = (prev + 2 * cur + Y[o + Math.min(w - 1, x + 1)]) / 4; prev = cur; }
   }
+  const COS = [1, 0, -1, 0], SIN = [0, 1, 0, -1]; // the carrier phase only ever lands on quarter turns
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const p = y * w + x, i = p * 4, a = edge[p];
-    const ph = (x * 0.5 + y + par) * Math.PI, c = Math.cos(ph), s = Math.sin(ph); // the colour carrier's phase, which flips every line and frame
+    const q = (x + 2 * (y + par)) & 3, c = COS[q], s = SIN[q]; // the colour carrier's phase, which flips every line and frame
     const nz = (vhsRand(x, y, frame) - 0.5) * 7;
     const yy = Y[p] + a * c * 12 + nz, ii = I[p] + a * c * 34, qq = Q[p] + a * s * 34;
     d[i]   = yy + 0.956 * ii + 0.621 * qq;
@@ -1675,12 +1716,17 @@ function composite(d, w, h, at) {
 }
 // Quantises one plane in 8x8 blocks: forward DCT, divide by the table and round, then back again
 function jpegPlane(P, pw, ph, tab) {
-  const C = JPEG_COS, t = new Float32Array(64), u = new Float32Array(64);
+  const C = JPEG_COS, t = new Float32Array(64), u = new Float32Array(64), nzCol = new Uint8Array(8);
   for (let by = 0; by < ph; by += 8) for (let bx = 0; bx < pw; bx += 8) {
     for (let y = 0; y < 8; y++) { const o = (by + y) * pw + bx; for (let k = 0; k < 8; k++) { let a = 0; for (let x = 0; x < 8; x++) a += P[o+x] * C[k*8+x]; t[y*8+k] = a; } }
-    for (let k = 0; k < 8; k++) for (let l = 0; l < 8; l++) { let a = 0; for (let y = 0; y < 8; y++) a += t[y*8+k] * C[l*8+y]; const q = tab[l*8+k]; u[l*8+k] = Math.round(a / q) * q; }
-    for (let k = 0; k < 8; k++) for (let y = 0; y < 8; y++) { let a = 0; for (let l = 0; l < 8; l++) a += u[l*8+k] * C[l*8+y]; t[y*8+k] = a; }
-    for (let y = 0; y < 8; y++) { const o = (by + y) * pw + bx; for (let x = 0; x < 8; x++) { let a = 0; for (let k = 0; k < 8; k++) a += t[y*8+k] * C[k*8+x]; P[o+x] = a; } }
+    nzCol.fill(0);
+    for (let k = 0; k < 8; k++) for (let l = 0; l < 8; l++) { let a = 0; for (let y = 0; y < 8; y++) a += t[y*8+k] * C[l*8+y]; const q = tab[l*8+k]; const v = Math.round(a / q) * q; u[l*8+k] = v; if (v !== 0) nzCol[k] = 1; }
+    // Heavy compression leaves most coefficients at zero, and a zero adds nothing, so those are skipped on the way back
+    for (let k = 0; k < 8; k++) {
+      if (!nzCol[k]) { for (let y = 0; y < 8; y++) t[y*8+k] = 0; continue; }
+      for (let y = 0; y < 8; y++) { let a = 0; for (let l = 0; l < 8; l++) { const c = u[l*8+k]; if (c !== 0) a += c * C[l*8+y]; } t[y*8+k] = a; }
+    }
+    for (let y = 0; y < 8; y++) { const o = (by + y) * pw + bx; for (let x = 0; x < 8; x++) { let a = 0; for (let k = 0; k < 8; k++) if (nzCol[k]) a += t[y*8+k] * C[k*8+x]; P[o+x] = a; } }
   }
 }
 // JPEG as a camera does it: brightness at full size, colour at half size, both cut into 8x8 blocks. q: 0 (none) to 1 (very heavy)
@@ -1708,13 +1754,20 @@ function jpegBlocks(d, w, h, q) {
 }
 // A soft lens: each pixel mixed with the average of its neighbours
 function softBlur(d, w, h, amt) {
-  const src = new Uint8ClampedArray(d);
+  // The 3x3 average done as a sum along each row, then down each column (the same whole-number sums, far fewer reads)
+  const src = new Uint8ClampedArray(d), hs = new Int32Array(w * h * 3);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y*w + x) * 4;
-    for (let k = 0; k < 3; k++) {
-      let a = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) a += src[(Math.min(h-1, Math.max(0, y+dy)) * w + Math.min(w-1, Math.max(0, x+dx))) * 4 + k];
-      d[i+k] = src[i+k] + (a / 9 - src[i+k]) * amt;
+    const l = ((y * w + Math.max(0, x - 1)) * 4), c = (y * w + x) * 4, r = ((y * w + Math.min(w - 1, x + 1)) * 4), o = (y * w + x) * 3;
+    hs[o] = src[l] + src[c] + src[r]; hs[o+1] = src[l+1] + src[c+1] + src[r+1]; hs[o+2] = src[l+2] + src[c+2] + src[r+2];
+  }
+  for (let y = 0; y < h; y++) {
+    const up = Math.max(0, y - 1) * w * 3, mid = y * w * 3, dn = Math.min(h - 1, y + 1) * w * 3;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, x3 = x * 3;
+      for (let k = 0; k < 3; k++) {
+        const a = hs[up + x3 + k] + hs[mid + x3 + k] + hs[dn + x3 + k];
+        d[i+k] = src[i+k] + (a / 9 - src[i+k]) * amt;
+      }
     }
   }
 }
@@ -1746,7 +1799,7 @@ function buildWorkerSource() {
   for (const k in PALETTES) if (PALETTES[k] && PALETTES[k].rgb) palettes[k] = { mode: PALETTES[k].mode, rgb: PALETTES[k].rgb };
   const fns = [quantise, nearest, nearestCached, diffuse, lumaBuf, mono1, atkinson, channelQuant, vhsRand, vhs, ps1, gbcam, boxRow, composite, atariST, atariLynx, amigaHam, megaDrive, cpcMode1, c64Multi, appleHires, blueNoise, applyFilter, jpegPlane, jpegBlocks, softBlur, fringePass, webcam];
   return `
-let dither = true, pal = 'gameboy', LUTS = {}, bufCache = null, vhsCopy = null;
+let dither = true, pal = 'gameboy', LUTS = {}, bufCache = null, vhsCopy = null, compBuf = null;
 let stPal = null, stTick = 0, mdPal = null, mdTick = 0, cpcPal = null, cpcTick = 0, lynxPal = null, lynxTick = 0, hamPal = null, hamTick = 0;
 const LYNX_LEVEL = k => Math.round(k * 255 / 15);
 const q4 = v => Math.min(15, Math.round(v * 15 / 255));
@@ -1797,6 +1850,7 @@ function startWorker() {
       // Drop a result that no longer matches the screen, and redraw in its place
       if (m.w !== view.width || m.h !== view.height || m.pal !== pal || procFrozen !== frozen) { dirty = true; return; }
       vctx.putImageData(new ImageData(new Uint8ClampedArray(m.buf), m.w, m.h), 0, 0);
+      viewStamp++;
       fxStale = true;
     };
     procWorker.onerror = () => { // fall back to processing on the main thread
@@ -2157,6 +2211,12 @@ function vecDraw(src, sw, sh, trace) {
 
 // Draws one processed frame of the live camera, the frozen photo or the review clip into the view
 const PX_CAP = {gbcam: 128, ps1: 320, comp: 480, atari: 160, lynx: 160, apple: 280, md: 280, c64mc: 280, tandy: 160, bbc: 160, msx: 256, ham: 320, qcam: 320, msn: 160, cif: 352, qcif: 176, mavica: 640}; // widest picture for the styles of fixed hardware
+function camFresh() {
+  const now = performance.now();
+  if (camNewFrame || (!HAS_RVFC && cam.currentTime !== camCT) || now - camLastUse > 100) { camNewFrame = false; camCT = cam.currentTime; camLastUse = now; return true; } // after 100 ms of silence, assume the camera is not reporting frames
+  return false;
+}
+if (HAS_RVFC) { const cb = () => { camNewFrame = true; cam.requestVideoFrameCallback(cb); }; cam.requestVideoFrameCallback(cb); }
 let cycleOnly = false; // a frozen photo is being redrawn only because the cycling colours moved
 function drawFrame() {
   cycleOnly = false;
@@ -2167,6 +2227,9 @@ function drawFrame() {
   // A frozen photo only changes when a setting does, so it is not reprocessed on every frame
   if (src && frozen && !reviewVid && !dirty) return;
   if (!src) return;
+  // The same camera picture as last time, and nothing has changed: there is nothing new to draw (the cycling filter moves on its own)
+  if (src === cam && !dirty && !inBase && !srcOverride && filterName !== 'cycle' && !camFresh()) return;
+  viewStamp++;
   const sw = src.videoWidth || src.width;
   const sh = src.videoHeight || src.height;
   if (!reviewVid && CELL_MODES[pal]) { dirty = false; cellFrame(src, sw, sh); view.style.display = 'block'; msg.style.display = 'none'; return; }
@@ -2458,7 +2521,7 @@ async function startCamera() {
   }
   try {
     const st = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+      video: { facingMode: { ideal: facing }, width: { ideal: 960 }, height: { ideal: 960 }, frameRate: { ideal: 30, max: 30 } }, // the styles are small, so a smaller camera picture saves work in every frame
       audio: false
     });
     if (token !== camToken) { st.getTracks().forEach(t => t.stop()); return; } // a newer call took over while this one waited
@@ -3110,7 +3173,9 @@ function fxPresent() {
     if (!fxMain) { fxBroken = true; document.getElementById('adjScreenTab').hidden = true; showAdjTab(adjTab); toast('Screen effects need WebGL'); return; }
   }
   // A live picture changes every frame; a frozen one only when something marks the overlay stale
-  if (frozen && !fxStale) return;
+  const grainMoves = !frozen && fxParams.grain > 0; // only the grain changes on its own
+  if (!fxStale && !grainMoves && fxStampDone === viewStamp) return;
+  fxStampDone = viewStamp;
   const cssW = parseFloat(view.style.width) || view.width, cssH = parseFloat(view.style.height) || view.height;
   const k = Math.min(window.devicePixelRatio || 1, 2);
   let W = Math.round(cssW * k), H = Math.round(cssH * k);
@@ -3208,7 +3273,12 @@ function noVideo() {
 // Records the processed picture as the camera sees it; press again to stop and save
 let recCv = null, recCtx = null, recRaf = 0;
 // Copies the on-screen picture into the larger recording canvas once per display frame
+let recStampDone = -1, recLast = 0;
 function copyFrames() {
+  const now = performance.now();
+  // Nothing new since the last copy (the camera runs slower than the screen): skip it, but never go quiet for more than 100 ms
+  if (recStampDone === viewStamp && !(fxParams.grain > 0 && fxActive()) && now - recLast < 100) { recRaf = requestAnimationFrame(copyFrames); return; }
+  recStampDone = viewStamp; recLast = now;
   const W = recCv.width, H = recCv.height;
   const same = view.width * H === view.height * W;
   let w = W, h = H;
