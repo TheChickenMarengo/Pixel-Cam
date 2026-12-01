@@ -172,6 +172,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="row spread"><span class="dim">Trails (live)</span><span class="dim" id="vtrLabel">30%</span></div>
   <input type="range" id="vtr" min="0" max="1" step="0.05" value="0.3">
   <div id="ridgeOpts" hidden>
+  <div class="row"><button id="vclassic" aria-pressed="false">Classic ridge (fewer rows, flat)</button></div>
   <div class="row spread"><span class="dim">Ridge rows</span><span class="dim" id="vrowsLabel">40%</span></div>
   <input type="range" id="vrows" min="0" max="1" step="0.05" value="0.35">
   <div class="row spread"><span class="dim">Depth</span><span class="dim" id="vdepLabel">0%</span></div>
@@ -460,7 +461,7 @@ document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 1
 // Vector look options: line colour, four sliders (0 to 1) and bright dots
 const vecColOk = c => typeof c === 'string' && (c in VEC_LINE || c === 'direction' || c === 'picture');
 const unit01 = (v, d) => { v = +v; return v >= 0 && v <= 1 ? v : d; }; // NaN fails the test, so it gives the default
-let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false;
+let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false, vecClassic = SAVED.vclassic === true;
 const vbbEl = document.getElementById('vbb'), vbresEl = document.getElementById('vbres'), vbaseEl = document.getElementById('vbase');
 // Any style except the vector looks themselves can sit underneath the lines
 const BASE_OK = new Set([...document.querySelectorAll('#pals button')].map(b => b.dataset.pal).filter(p => !isVec(p)));
@@ -483,7 +484,7 @@ function writeSettings() {
     res: resIsAsc ? pxRes : res.value, asc: resIsAsc ? res.value : ascCols,
     charset: asciiSet, aspect: aspectKey,
     con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, fx: fxParams, favs: [...favs],
-    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
+    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
   })); } catch (e) {}
 }
 // Settings are written after a short pause, so dragging a slider doesn't write on every move
@@ -2162,7 +2163,7 @@ function vecDraw(src, sw, sh, trace) {
   if (pal === 'vecr') {
     // Ridge lines: rows of line, each lifted where the picture is bright, nearer rows hiding the ones behind
     // Rows: 14 to 90. Depth tilts the picture into a receding plane: far rows crowd together, narrow and stand lower
-    const N = Math.round(14 + 76 * +vrowsEl.value), dep = +vdepEl.value, kz = dep * 3, invFar = 1 / (1 + kz);
+    const N = vecClassic ? Math.max(14, Math.min(56, Math.round(cols / 3))) : Math.round(14 + 76 * +vrowsEl.value), dep = vecClassic ? 0 : +vdepEl.value, kz = dep * 3, invFar = 1 / (1 + kz);
     const space = VH / N, rel = 1.2 + 3.5 * sens, topY = 0.05 * dep * VH;
     for (let i = 0; i < N; i++) {
       const gy = (i + 0.5) * gh / N, y0 = Math.min(gh - 1, Math.floor(gy)), y1 = Math.min(gh - 1, y0 + 1), ft = gy - y0;
@@ -2841,6 +2842,9 @@ function setVecCol(c) {
 }
 setVecCol(vecCol);
 document.querySelectorAll('#vecColours button').forEach(b => b.addEventListener('click', () => { setVecCol(b.dataset.vc); persist(); }));
+const vclassicBtn = document.getElementById('vclassic');
+vclassicBtn.setAttribute('aria-pressed', String(vecClassic));
+vclassicBtn.addEventListener('click', () => { vecClassic = !vecClassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic)); dirty = true; persist(); });
 const vdotsBtn = document.getElementById('vdots');
 vdotsBtn.setAttribute('aria-pressed', String(vecDots));
 buildBaseList();
@@ -2863,7 +2867,7 @@ function collectLook() {
   for (const [k] of FX_DEFS) fx[k] = fxParams[k];
   return { pal, dither, filter: filterName, res: resIsAsc ? pxRes : +res.value, asc: resIsAsc ? +res.value : ascCols, charset: asciiSet, aspect: aspectKey,
     con: +conEl.value, bri: +briEl.value, sat: +satEl.value, gam: +gamEl.value, jpg: +jpgEl.value, facet: +facetEl.value, fx,
-    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value, vls: +vlsEl.value, vout: vecOut, vores: +voresEl.value, vrows: +vrowsEl.value, vdep: +vdepEl.value };
+    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value, vls: +vlsEl.value, vout: vecOut, vores: +voresEl.value, vrows: +vrowsEl.value, vdep: +vdepEl.value };
 }
 // Checks a look from storage or from an imported file, and puts every value in range
 function cleanLook(l) {
@@ -2879,7 +2883,7 @@ function cleanLook(l) {
     charset: [...document.querySelectorAll('#charsets button')].some(b => b.dataset.set === l.charset) ? l.charset : 'all',
     aspect: (typeof l.aspect === 'string' && l.aspect in ASPECTS) ? l.aspect : 'original',
     con: num(l.con, 0.5, 2, 1), bri: num(l.bri, -100, 100, 0), sat: num(l.sat, 0, 2, 1), gam: num(l.gam, 0.5, 2, 1), jpg: num(l.jpg, 0, 1, 0), facet: num(l.facet, 0, 1, 0.5), fx,
-    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.85), vbres: num(l.vbres, 0, 1, 0.4), vls: num(l.vls, 0, 1, 0.8), vout: BASE_OK.has(l.vout) ? l.vout : '', vores: num(l.vores, 0, 1, 0.4), vrows: num(l.vrows, 0, 1, 0.35), vdep: num(l.vdep, 0, 1, 0)
+    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vclassic: l.vclassic === true, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.85), vbres: num(l.vbres, 0, 1, 0.4), vls: num(l.vls, 0, 1, 0.8), vout: BASE_OK.has(l.vout) ? l.vout : '', vores: num(l.vores, 0, 1, 0.4), vrows: num(l.vrows, 0, 1, 0.35), vdep: num(l.vdep, 0, 1, 0)
   };
 }
 // Sets every control to a look, the same way tapping each one would
@@ -2899,7 +2903,7 @@ function applyLook(l) {
   for (const [el, v] of [[conEl, l.con], [briEl, l.bri], [satEl, l.sat], [gamEl, l.gam], [jpgEl, l.jpg], [facetEl, l.facet]]) { el.value = v; el.dispatchEvent(new Event('input')); }
   fxEls.forEach((el, i) => { el.value = l.fx[FX_DEFS[i][0]]; el.dispatchEvent(new Event('input')); });
   for (const [el, v] of [[vsensEl, l.vsens], [vwtEl, l.vwt], [vflEl, l.vfl], [vtrEl, l.vtr], [vbbEl, l.vbb], [vbresEl, l.vbres], [vlsEl, l.vls], [voresEl, l.vores], [vrowsEl, l.vrows], [vdepEl, l.vdep]]) { el.value = v; el.dispatchEvent(new Event('input')); }
-  setVecCol(l.vcol); setBase(l.vbase); setOut(l.vout); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots));
+  setVecCol(l.vcol); setBase(l.vbase); setOut(l.vout); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); vecClassic = l.vclassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic));
   if (pal === 'zxr') newZxSeed();
   if (pal === 'zzr' || pal === 'zztwr') newZztSeed();
   renderFavBar();
