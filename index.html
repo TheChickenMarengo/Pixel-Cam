@@ -225,7 +225,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="group"><div class="gname">Consoles</div><div class="grid"><button data-pal="nes" aria-pressed="false">NES</button><button data-pal="ps1" aria-pressed="false">PlayStation</button><button data-pal="sms" aria-pressed="false">Master System</button><button data-pal="md" aria-pressed="false">Mega Drive</button><button data-pal="atari" aria-pressed="false">Atari 2600</button><button data-pal="pico8" aria-pressed="false">Pico-8</button></div></div>
     <div class="group"><div class="gname">Computers</div><div class="grid"><button data-pal="dos" aria-pressed="false">DOS</button><button data-pal="cga" aria-pressed="false">CGA</button><button data-pal="c64" aria-pressed="false">C64</button><button data-pal="c64mc" aria-pressed="false">C64 Multi</button><button data-pal="zx" aria-pressed="false">ZX Spectrum</button><button data-pal="zxr" aria-pressed="false">ZX Spectrum-R</button><button data-pal="cpc" aria-pressed="false">Amstrad CPC</button><button data-pal="amiga" aria-pressed="false">Amiga 500</button><button data-pal="st" aria-pressed="false">Atari ST</button><button data-pal="apple" aria-pressed="false">Apple II</button><button data-pal="ham" aria-pressed="false">Amiga HAM</button><button data-pal="tandy" aria-pressed="false">Tandy</button><button data-pal="bbc" aria-pressed="false">BBC Micro</button><button data-pal="msx" aria-pressed="false">MSX / Coleco</button><button data-pal="web" aria-pressed="false">Web-safe</button></div></div>
     <div class="group"><div class="gname">Webcams</div><div class="grid"><button data-pal="qcam" aria-pressed="false">QuickCam 94</button><button data-pal="msn" aria-pressed="false">MSN 160</button><button data-pal="cif" aria-pressed="false">CIF 352</button><button data-pal="qcif" aria-pressed="false">QCIF 176</button><button data-pal="mavica" aria-pressed="false">Mavica</button></div></div>
-    <div class="group"><div class="gname">Vector</div><div class="grid"><button data-pal="vec" aria-pressed="false">Vector outlines</button><button data-pal="vecw" aria-pressed="false">Wire shapes</button><button data-pal="vecr" aria-pressed="false">Ridge lines</button><button data-pal="veca" aria-pressed="false">Asteroids</button><button data-pal="vecz" aria-pressed="false">Battlezone</button></div></div>
+    <div class="group"><div class="gname">Vector</div><div class="grid"><button data-pal="vec" aria-pressed="false">Vector outlines</button><button data-pal="vecw" aria-pressed="false">Wire shapes</button><button data-pal="vecr" aria-pressed="false">Ridge lines</button><button data-pal="vecz" aria-pressed="false">Battlezone</button></div></div>
     <div class="group"><div class="gname">Screens and tape</div><div class="grid"><button data-pal="vhs" aria-pressed="false">VHS</button><button data-pal="comp" aria-pressed="false">Composite TV</button><button data-pal="green" aria-pressed="false">Green screen</button><button data-pal="amber" aria-pressed="false">Amber screen</button></div></div>
     <div class="group"><div class="gname">Text</div><div class="grid"><button data-pal="ascii" aria-pressed="false">ASCII</button><button data-pal="asciic" aria-pressed="false">Colour ASCII</button><button data-pal="zzt" aria-pressed="false">ZZT</button><button data-pal="zztw" aria-pressed="false">ZZT Wide</button><button data-pal="zzr" aria-pressed="false">ZZT-R</button><button data-pal="zztwr" aria-pressed="false">ZZT Wide-R</button><button data-pal="tele" aria-pressed="false">Teletext</button><button data-pal="pet" aria-pressed="false">PETSCII</button><button data-pal="pets" aria-pressed="false">PETSCII Strict</button></div></div>
   </div>
@@ -506,7 +506,7 @@ function updateAdjTabs() {
   document.getElementById('adjTextTab').hidden = !((pal === 'ascii' || pal === 'asciic') && !isZzt(pal));
   document.getElementById('adjLinesTab').hidden = !isVec(pal);
   document.getElementById('facetRow').hidden = pal !== 'ps1';
-  document.getElementById('vsensName').textContent = pal === 'vecw' || pal === 'veca' ? 'Shape size' : pal === 'vecr' ? 'Relief' : 'Edge sensitivity';
+  document.getElementById('vsensName').textContent = pal === 'vecw' ? 'Shape size' : pal === 'vecr' ? 'Relief' : 'Edge sensitivity';
   document.getElementById('ridgeOpts').hidden = pal !== 'vecr';
   showAdjTab(adjTab);
 }
@@ -1871,7 +1871,7 @@ function startWorker() {
 startWorker();
 
 // ---- Vector looks (Vectrex): thin glowing lines traced from the picture, drawn at a higher resolution than the other styles ----
-function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr' || p === 'veca' || p === 'vecz'; }
+function isVec(p) { return p === 'vec' || p === 'vecw' || p === 'vecr' || p === 'vecz'; }
 const VEC_LONG = 720; // the long side of the drawn picture, in pixels
 const VEC_ALPHA = [0.35, 0.55, 0.78, 1]; // four brightness levels, so lines can be stroked in a few batches
 const vecCv = document.createElement('canvas'), vecBuf = document.createElement('canvas'); // vecBuf keeps the unfiltered picture so trails do not re-filter
@@ -2019,45 +2019,23 @@ function vecArea(p) {
   return Math.abs(s) / 2;
 }
 // Wire shapes: the picture cut into light and dark areas, each traced as a polygon with a handful of corners
-function vecWire(L, w, h, sens, rock) {
+function vecWire(L, w, h, sens) {
   const hist = new Uint32Array(256);
   for (let i = 0; i < L.length; i++) hist[Math.min(255, L[i] | 0)]++;
   const pct = q => { let c = 0; for (let i = 0; i < 256; i++) { c += hist[i]; if (c >= q * L.length) return i; } return 255; };
   const t0 = Math.min(236, Math.max(12, pct(0.35)));
   const ts = [t0, Math.min(246, Math.max(pct(0.72), t0 + 12))];
-  const maxPts = rock ? 9 : 19, side = (1.5 + 7 * sens) * (rock ? 1.6 : 1), minA = side * side, out = []; // rock: Asteroids-style chunky outlines with few corners
+  const side = 1.5 + 7 * sens, minA = side * side, out = [];
   ts.forEach((T, lv) => {
     for (const loop of vecContours(L, w, h, T)) {
       const ar = vecArea(loop);
-      if (ar < minA || (rock && ar > 0.45 * w * h)) continue; // rocks are the objects, not the sky or the ground
+      if (ar < minA) continue;
       let eps = 0.7, s = vecSimplify(loop, eps);
-      while (s.length / 2 > maxPts && eps < (rock ? 14 : 6)) { eps *= 1.3; s = vecSimplify(loop, eps); }
+      while (s.length / 2 > 19 && eps < 6) { eps *= 1.3; s = vecSimplify(loop, eps); }
       if (s.length / 2 >= 4) out.push({p: s, s: 0.62 + 0.38 * lv});
     }
   });
   return out;
-}
-// Asteroids: every bright blob in the picture becomes a jagged rock that tumbles and drifts
-function vecRockField(L, w, h, sens) {
-  const hist = new Uint32Array(256);
-  for (let i = 0; i < L.length; i++) hist[Math.min(255, L[i] | 0)]++;
-  const pct = q => { let c = 0; for (let i = 0; i < 256; i++) { c += hist[i]; if (c >= q * L.length) return i; } return 255; };
-  const side = 2.5 + 6 * sens, minA = side * side, out = [];
-  for (const q of [0.3, 0.55, 0.8]) { // several levels, so dark objects and bright ones both become rocks
-    const T = Math.min(245, Math.max(20, pct(q)));
-    for (const loop of vecContours(L, w, h, T)) {
-      const ar = vecArea(loop);
-      if (ar < minA || ar > 0.3 * w * h) continue;
-      let cx = 0, cy = 0; const n = loop.length >> 1;
-      for (let i = 0; i < n; i++) { cx += loop[i*2]; cy += loop[i*2+1]; }
-      cx /= n; cy /= n;
-      const r = Math.sqrt(ar / Math.PI);
-      if (out.some(o => Math.hypot(o.x - cx, o.y - cy) < Math.max(o.r, r) * 0.7)) continue; // already a rock here
-      out.push({x: cx, y: cy, r, seed: out.length * 7 + Math.round(cx + cy * 3), a: ar});
-    }
-  }
-  out.sort((p, q) => q.a - p.a);
-  return out.slice(0, 40);
 }
 // Colour of a line segment: a fixed phosphor, a hue from the line's angle, or the picture's own colour at that spot
 function vecHue(h) {
@@ -2148,7 +2126,7 @@ function vecDraw(src, sw, sh, trace) {
   const cols = +res.value;
   // Live, the picture is traced on a smaller grid (the lines are scaled up to the drawn size anyway); photos use the full grid
   const sc = frozen ? 1 : pal === 'vecr' ? 0.75 : 0.65;
-  const gw = Math.max(48, Math.round((pal === 'vecw' || pal === 'veca' ? cols : cols * 2) * sc)), gh = Math.max(8, Math.round(gw / ratio));
+  const gw = Math.max(48, Math.round((pal === 'vecw' ? cols : cols * 2) * sc)), gh = Math.max(8, Math.round(gw / ratio));
   let C = vecCache;
   if (trace || !C || C.pal !== pal || C.gw !== gw || C.gh !== gh) {
     sized(vecCv, gw, gh);
@@ -2162,9 +2140,9 @@ function vecDraw(src, sw, sh, trace) {
     const L = new Float32Array(gw * gh);
     for (let i = 0, p = 0; p < L.length; p++, i += 4) L[p] = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
     vecBlur(L, gw, gh);
-    if (pal === 'vecw' || pal === 'veca') vecBlur(L, gw, gh); // rounder blobs for the shapes
+    if (pal === 'vecw') vecBlur(L, gw, gh); // rounder blobs for the shapes
     const sensT = +vsensEl.value;
-    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : pal === 'veca' ? vecRockField(L, gw, gh, sensT) : null};
+    C = vecCache = {pal, gw, gh, data, L, lines: pal === 'vec' || pal === 'vecz' ? vecEdgeLines(L, gw, gh, sensT) : pal === 'vecw' ? vecWire(L, gw, gh, sensT) : null};
   }
   const data = C.data, L = C.L;
   if (vecBuf.width !== VW || vecBuf.height !== VH) { vecBuf.width = VW; vecBuf.height = VH; }
@@ -2172,7 +2150,7 @@ function vecDraw(src, sw, sh, trace) {
   const sx = VW / gw, sy = VH / gh;
   const sens = +vsensEl.value, wd = 1 + 3.2 * +vwtEl.value, flick = +vflEl.value, trail = +vtrEl.value;
   // Live pictures leave a fading trail; a photo and the ridge lines (which hide each other) start clean
-  const keep = (!frozen && pal !== 'vecr') ? trail * (pal === 'veca' ? 0.9 : 0.72) : 0; // Asteroids leaves a longer trail
+  const keep = (!frozen && pal !== 'vecr') ? trail * 0.72 : 0;
   vctx.globalCompositeOperation = 'source-over';
   vctx.globalAlpha = 1 - keep;
   if (vecBase) { vctx.imageSmoothingEnabled = false; vctx.drawImage(baseCv, 0, 0, VW, VH); } // the base style, scaled up with hard pixels
@@ -2223,46 +2201,26 @@ function vecDraw(src, sw, sh, trace) {
   }
   const lines = C.lines;
   const batches = new Map();
-  const bz = pal === 'vecz', asteroids = pal === 'veca', hzY = VH * 0.3, syy = sy, bzK = 3, bzF = 1 / (1 + bzK);
-  let bzx = 0, bzy = 0;
-  // Battlezone: the whole picture is laid flat on the ground and seen in perspective, so the grid and the lines are one scene
-  const bzMap = (x, y) => { const w = 1 / (1 + bzK * (1 - y / VH)); bzx = VW / 2 + (x - VW / 2) * w; bzy = hzY + (VH - hzY) * (w - bzF) / (1 - bzF); };
+  const bz = pal === 'vecz', hzY = VH * 0.46; // Battlezone: the picture fills the screen, over a horizon and a ground grid
   for (let li = 0; li < lines.length; li++) {
-    if (asteroids) {
-      const rk = lines[li], N = 9 + (rk.seed % 4), tm = (frozen ? frozenNow : performance.now()) / 1000, sp = (rk.seed % 2 ? 1 : -1) * (0.25 + (rk.seed % 5) * 0.08);
-      const rot = rk.seed + tm * sp, rr = Math.max(4, rk.r * sx * 0.95), ccx = rk.x * sx + Math.sin(tm * 0.3 + rk.seed) * rr * 0.12, ccy = rk.y * sy + Math.cos(tm * 0.27 + rk.seed) * rr * 0.12;
-      let fx = 0, fy = 0, qx = 0, qy = 0, c2 = null;
-      for (let k = 0; k <= N; k++) {
-        const kk = k % N, ang = rot + kk * 6.2832 / N, rad = rr * (0.62 + 0.55 * vhsRand(rk.seed * 13 + kk, 8, 0));
-        const x = ccx + Math.cos(ang) * rad, y = ccy + Math.sin(ang) * rad;
-        if (k) { c2 = vecColour(vecCol, Math.atan2(y - qy, x - qx), data, gw, gh, rk.x, rk.y); vecAdd(batches, c2, 3, qx, qy, x, y); vecDot(dots, c2, qx, qy); }
-        qx = x; qy = y;
-      }
-      continue;
-    }
     const ln = lines[li], p = ln.p, n = p.length >> 1;
     const a = ln.s * dim * (1 - flick * 0.4 * vhsRand(li, 3, tick)); // each line flickers a little by itself
     const lvl = a > 0.82 ? 3 : a > 0.62 ? 2 : a > 0.42 ? 1 : 0;
-    let px = p[0] * sx + (vhsRand(li * 97, 5, tick) - 0.5) * wob * 2, py = p[1] * syy + (vhsRand(li * 97, 6, tick) - 0.5) * wob * 2, col = null;
-    if (bz) { bzMap(px, py); px = bzx; py = bzy; }
+    let px = p[0] * sx + (vhsRand(li * 97, 5, tick) - 0.5) * wob * 2, py = p[1] * sy + (vhsRand(li * 97, 6, tick) - 0.5) * wob * 2, col = null;
     for (let k = 1; k < n; k++) {
-      let x = p[k*2] * sx + (vhsRand(li * 97 + k, 5, tick) - 0.5) * wob * 2, y = p[k*2+1] * syy + (vhsRand(li * 97 + k, 6, tick) - 0.5) * wob * 2;
-      if (bz) { bzMap(x, y); x = bzx; y = bzy; }
+      let x = p[k*2] * sx + (vhsRand(li * 97 + k, 5, tick) - 0.5) * wob * 2, y = p[k*2+1] * sy + (vhsRand(li * 97 + k, 6, tick) - 0.5) * wob * 2;
       col = vecColour(vecCol, Math.atan2(y - py, x - px), data, gw, gh, (p[k*2-2] + p[k*2]) / 2, (p[k*2-1] + p[k*2+1]) / 2);
-      // Asteroids: the beam races along a long line and so lights it dimly, and lingers on a short one
-      let l2 = lvl;
-      if (asteroids) { const len = Math.hypot(x - px, y - py) / VW; l2 = Math.min(lvl, len < 0.03 ? 3 : len < 0.06 ? 2 : len < 0.12 ? 1 : 0); }
-      vecAdd(batches, col, l2, px, py, x, y);
-      if (vecDots || asteroids) vecDot(dots, col, px, py); // the beam lingers at each corner
+      vecAdd(batches, col, lvl, px, py, x, y);
+      if (vecDots) vecDot(dots, col, px, py); // the beam lingers at each corner
       px = x; py = y;
     }
-    if ((vecDots || asteroids) && col) vecDot(dots, col, px, py);
+    if (vecDots && col) vecDot(dots, col, px, py);
   }
   if (bz) {
     // Battlezone: a flat plain under the picture, its horizon line, and grid lines running to a vanishing point. The rows slide toward you
     const cg = vecColour(vecCol, 0, data, gw, gh, gw / 2, gh * 0.9), ph = ((frozen ? frozenNow : performance.now()) / 1000 * 0.8) % 1, vx0 = VW / 2;
     vecAdd(batches, cg, 2, 0, hzY, VW, hzY);
-    for (let m = -9; m <= 9; m++) vecAdd(batches, cg, 0, vx0, hzY, vx0 + m * VW / 7, VH);
+    for (let m = -14; m <= 14; m++) vecAdd(batches, cg, 0, vx0, hzY, vx0 + m * VW / 7, VH);
     for (let kk = 0; kk < 16; kk++) {
       const yy = hzY + (VH - hzY) / (1 + (kk + 1 - ph) * 0.5);
       if (yy > VH) continue;
