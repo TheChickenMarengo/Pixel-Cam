@@ -85,6 +85,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .grid,#filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .grid button,#filters button{white-space:nowrap;flex:0 0 calc(33.333% - 6px);padding:10px 4px;text-align:center}
 #pals button.fav::before{content:'★ ';color:#f5e800}
+#vbase{width:100%;font:inherit;color:var(--ink);background:#1a241a;border:1px solid var(--edge);padding:10px;border-radius:4px}
 #favBar button.fav::before{content:'★ ';color:#f5e800}
 #closeStyles{min-width:140px}
 #adjust{display:flex;flex-direction:column;gap:10px}
@@ -165,6 +166,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="row spread"><span class="dim">Trails (live)</span><span class="dim" id="vtrLabel">30%</span></div>
   <input type="range" id="vtr" min="0" max="1" step="0.05" value="0.3">
   <div class="row"><button id="vdots" aria-pressed="true">Bright dots</button></div>
+  <div class="row spread"><span class="dim">Style underneath</span></div>
+  <select id="vbase"></select>
+  <div id="vbaseOpts" hidden>
+  <div class="row spread"><span class="dim">Base brightness</span><span class="dim" id="vbbLabel">50%</span></div>
+  <input type="range" id="vbb" min="0" max="1" step="0.05" value="0.5">
+  <div class="row spread"><span class="dim">Base detail</span><span class="dim" id="vbresLabel">40%</span></div>
+  <input type="range" id="vbres" min="0" max="1" step="0.05" value="0.4">
+  </div>
   </div>
   <div class="adjsec" id="adjTone" hidden>
   <div class="row spread"><span class="dim">Contrast</span><span class="dim" id="conLabel">1.00</span></div>
@@ -354,8 +363,8 @@ function applyFilter(d, lut, rgb) {
   }
 }
 
-const view = document.getElementById('view');
-const vctx = view.getContext('2d', {willReadFrequently: true});
+let view = document.getElementById('view'); // let: a vector look draws its base style into a spare canvas by swapping these two for a moment
+let vctx = view.getContext('2d', {willReadFrequently: true});
 const cam = document.getElementById('cam');
 const stage = document.getElementById('stage');
 const frameEl = document.getElementById('frame');
@@ -412,8 +421,13 @@ document.getElementById('jpgLabel').textContent = Math.round(jpgEl.value * 100) 
 const vecColOk = c => typeof c === 'string' && (c in VEC_LINE || c === 'direction' || c === 'picture');
 const unit01 = (v, d) => { v = +v; return v >= 0 && v <= 1 ? v : d; }; // NaN fails the test, so it gives the default
 let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false;
+const vbbEl = document.getElementById('vbb'), vbresEl = document.getElementById('vbres'), vbaseEl = document.getElementById('vbase');
+// Any style except the vector looks themselves can sit underneath the lines
+const BASE_OK = new Set([...document.querySelectorAll('#pals button')].map(b => b.dataset.pal).filter(p => !isVec(p)));
+let vecBase = BASE_OK.has(SAVED.vbase) ? SAVED.vbase : '', inBase = false;
+vbbEl.value = unit01(SAVED.vbb, 0.5); vbresEl.value = unit01(SAVED.vbres, 0.4);
 vsensEl.value = unit01(SAVED.vsens, 0.5); vwtEl.value = unit01(SAVED.vwt, 0.4); vflEl.value = unit01(SAVED.vfl, 0.4); vtrEl.value = unit01(SAVED.vtr, 0.3);
-for (const [el, id] of [[vsensEl, 'vsensLabel'], [vwtEl, 'vwtLabel'], [vflEl, 'vflLabel'], [vtrEl, 'vtrLabel']]) document.getElementById(id).textContent = Math.round(el.value * 100) + '%';
+for (const [el, id] of [[vsensEl, 'vsensLabel'], [vwtEl, 'vwtLabel'], [vflEl, 'vflLabel'], [vtrEl, 'vtrLabel'], [vbbEl, 'vbbLabel'], [vbresEl, 'vbresLabel']]) document.getElementById(id).textContent = Math.round(el.value * 100) + '%';
 // Show the restored values on the labels too
 document.getElementById('conLabel').textContent = (+document.getElementById('con').value).toFixed(2);
 document.getElementById('briLabel').textContent = document.getElementById('bri').value;
@@ -425,7 +439,7 @@ function writeSettings() {
     res: resIsAsc ? pxRes : res.value, asc: resIsAsc ? res.value : ascCols,
     charset: asciiSet, aspect: aspectKey,
     con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, fx: fxParams, favs: [...favs],
-    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots
+    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value
   })); } catch (e) {}
 }
 // Settings are written after a short pause, so dragging a slider doesn't write on every move
@@ -865,7 +879,7 @@ const maskCv = document.createElement('canvas'), blockCv = document.createElemen
 function sized(cv, w, h) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return cv; }
 function cellFrame(src, sw, sh) {
   const m = CELL_MODES[pal];
-  const cols = Math.min(+res.value, m.cap);
+  const cols = Math.min(resNow(), m.cap);
   const crop = cropFor(sw, sh);
   const rows = Math.max(1, Math.round(cols / crop.ratio * m.cw / m.ch));
   // One sample per character or dot
@@ -1160,7 +1174,7 @@ function isColsStyle(p) { return p === 'ascii' || p === 'asciic' || isZzt(p) || 
 function zztFrame(src, sw, sh, P = ZZT_EGA, shuffle = false) {
   if (!zztSrc) zztSrc = document.createElement('canvas');
   const crop = cropFor(sw, sh);
-  const cols = Math.min(+res.value, 120);
+  const cols = Math.min(resNow(), 120);
   const rows = Math.max(1, Math.round(cols / crop.ratio * ZZT_CW / ZZT_CH));
   const gc = cols * 2, gr = rows * 2;
   sized(zztSrc, gc, gr);
@@ -1245,7 +1259,7 @@ function textBuffer(W, H) {
 const TELE_RGB = [[0,0,0],[255,0,0],[0,255,0],[255,255,0],[0,0,255],[255,0,255],[0,255,255],[255,255,255]]; // bit 0 red, bit 1 green, bit 2 blue
 const TELE_CW = 6, TELE_CH = 9;
 function teleFrame(src, sw, sh) {
-  const cols = Math.min(+res.value, 80);
+  const cols = Math.min(resNow(), 80);
   const g = sampleCells(src, sw, sh, cols, 2, 3, TELE_CW, TELE_CH);
   const buf = textBuffer(g.W, g.H), d = g.data;
   const q = new Uint8Array(6), cnt = new Uint8Array(8);
@@ -1345,7 +1359,7 @@ function petMixPair(r, g, b) {
 }
 // strict: one background colour for the whole picture and a foreground colour per character, as in real C64 text mode
 function petFrame(src, sw, sh, strict) {
-  const cols = Math.min(+res.value, 80);
+  const cols = Math.min(resNow(), 80);
   const g = sampleCells(src, sw, sh, cols, 4, 4, 8, 8);
   const buf = textBuffer(g.W, g.H), d = g.data, P = PALETTES.c64.rgb;
   let gbg = 0;
@@ -1856,7 +1870,25 @@ function vecStroke(ctx, map, wd) {
   }
   ctx.globalAlpha = 1;
 }
+const baseCv = document.createElement('canvas');
+function baseRes() { const t = +vbresEl.value; return isColsStyle(pal) ? Math.round(20 + t * 100) : Math.round((48 + t * 272) / 8) * 8; }
+function resNow() { return inBase ? baseRes() : +res.value; }
+// Renders the chosen base style through the normal pipeline into baseCv (on the main thread), then dims it
+function vecBaseRender() {
+  const keepPal = pal, keepLut = filterLut, keepView = view, keepCtx = vctx, keepSize = [view.style.width, view.style.height];
+  view = baseCv; vctx = baseCv.getContext('2d', {willReadFrequently: true});
+  pal = vecBase; filterLut = null; inBase = true; dirty = true; // the filter is applied once, to the finished picture
+  try { drawFrame(); }
+  finally { pal = keepPal; filterLut = keepLut; inBase = false; view = keepView; vctx = keepCtx; view.style.width = keepSize[0]; view.style.height = keepSize[1]; }
+  const b = baseCv.getContext('2d');
+  b.globalAlpha = 1 - +vbbEl.value; b.fillStyle = '#000'; b.fillRect(0, 0, baseCv.width, baseCv.height); b.globalAlpha = 1;
+  setResText(res.value + ' detail');
+}
 function vecFrame(src, sw, sh) {
+  const now = frozen ? frozenNow : performance.now();
+  if (!frozen && now - vecLast < 28) return; // about 30 frames a second is plenty for tracing
+  vecLast = now;
+  if (vecBase) vecBaseRender();
   if (!vecDraw(src, sw, sh)) return;
   if (view.width !== vecBuf.width || view.height !== vecBuf.height) { view.width = vecBuf.width; view.height = vecBuf.height; fit(); }
   if (filterLut) {
@@ -1867,8 +1899,6 @@ function vecFrame(src, sw, sh) {
 }
 function vecDraw(src, sw, sh) {
   const now = frozen ? frozenNow : performance.now();
-  if (!frozen && now - vecLast < 28) return false; // about 30 frames a second is plenty for tracing
-  vecLast = now;
   const tick = Math.floor(now / 60);
   const crop = cropFor(sw, sh), ratio = crop.ratio;
   const VW = ratio >= 1 ? VEC_LONG : Math.round(VEC_LONG * ratio), VH = ratio >= 1 ? Math.round(VEC_LONG / ratio) : VEC_LONG;
@@ -1893,7 +1923,10 @@ function vecDraw(src, sw, sh) {
   // Live pictures leave a fading trail; a photo and the ridge lines (which hide each other) start clean
   const keep = (!frozen && pal !== 'vecr') ? trail * 0.72 : 0;
   vctx.globalCompositeOperation = 'source-over';
-  vctx.globalAlpha = 1 - keep; vctx.fillStyle = '#000'; vctx.fillRect(0, 0, VW, VH); vctx.globalAlpha = 1;
+  vctx.globalAlpha = 1 - keep;
+  if (vecBase) { vctx.imageSmoothingEnabled = false; vctx.drawImage(baseCv, 0, 0, VW, VH); } // the base style, scaled up with hard pixels
+  else { vctx.fillStyle = '#000'; vctx.fillRect(0, 0, VW, VH); }
+  vctx.globalAlpha = 1;
   const wob = flick * 1.1; // how far each corner wanders, in drawn pixels
   const dim = 1 - flick * 0.14 * vhsRand(1, 9, tick); // the whole picture dims a little together
   const dots = new Map();
@@ -1913,7 +1946,8 @@ function vecDraw(src, sw, sh) {
       vctx.globalCompositeOperation = 'source-over'; vctx.fillStyle = '#000';
       vctx.beginPath(); vctx.moveTo(0, VH);
       for (let j = 0; j < gw; j++) vctx.lineTo(xs[j], ys[j]);
-      vctx.lineTo(VW, VH); vctx.closePath(); vctx.fill();
+      vctx.lineTo(VW, VH); vctx.closePath();
+      if (vecBase) { vctx.save(); vctx.clip(); vctx.drawImage(baseCv, 0, 0, VW, VH); vctx.restore(); } else vctx.fill(); // a nearer row hides the base behind it too
       const batch = new Map();
       for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
       vctx.globalCompositeOperation = 'lighter';
@@ -1963,7 +1997,7 @@ function drawFrame() {
   if (!reviewVid && (pal === 'tele' || pal === 'pet' || pal === 'pets')) { dirty = false; if (pal === 'tele') teleFrame(src, sw, sh); else petFrame(src, sw, sh, pal === 'pets'); view.style.display = 'block'; msg.style.display = 'none'; return; }
   const onGpu = !reviewVid && gpuReady();
   // Styles that run on the CPU go to the worker, unless the worker is unavailable (zx styles stay on the main thread)
-  const viaWorker = !reviewVid && !onGpu && !!procWorker && pal !== 'zx' && pal !== 'zxr';
+  const viaWorker = !reviewVid && !onGpu && !!procWorker && pal !== 'zx' && pal !== 'zxr' && !inBase;
   // Still busy with the last picture: keep showing it until the new one arrives
   if (viaWorker && procBusy) return;
   dirty = false;
@@ -1971,7 +2005,7 @@ function drawFrame() {
   // A review clip is drawn at the size it was recorded, so it is not rescaled
   // Review clips keep their recorded shape; live pictures and photos use the chosen ratio
   const crop = reviewVid ? {sx: 0, sy: 0, cw: sw, ch: sh, ratio: sw / sh} : cropFor(sw, sh);
-  const w = reviewVid ? sw : cap ? Math.min(+res.value, cap) : +res.value;
+  const w = reviewVid ? sw : cap ? Math.min(resNow(), cap) : resNow();
   const h = Math.max(1, Math.round(w / crop.ratio));
   if (view.width !== w || view.height !== h) { view.width = w; view.height = h; fit(); }
   if (viaWorker) {
@@ -2421,7 +2455,7 @@ const fxEls = [];
 })();
 
 // Double-tap a slider to put it back to its default. Dragging does not count as a tap.
-[res, conEl, briEl, satEl, gamEl, jpgEl, vsensEl, vwtEl, vflEl, vtrEl, ...fxEls].forEach(el => {
+[res, conEl, briEl, satEl, gamEl, jpgEl, vsensEl, vwtEl, vflEl, vtrEl, vbbEl, vbresEl, ...fxEls].forEach(el => {
   let startX = 0, startY = 0, lastTap = 0;
   el.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; });
   el.addEventListener('pointerup', e => {
@@ -2511,7 +2545,19 @@ function showAdjTab(tab) {
   ['pixels', 'tone', 'screen', 'text', 'lines'].forEach(t => { document.getElementById('adj' + t[0].toUpperCase() + t.slice(1)).hidden = t !== tab; });
 }
 document.querySelectorAll('#adjTabs button').forEach(b => b.addEventListener('click', () => showAdjTab(b.dataset.adj)));
-for (const [el, id] of [[vsensEl, 'vsensLabel'], [vwtEl, 'vwtLabel'], [vflEl, 'vflLabel'], [vtrEl, 'vtrLabel']]) {
+function buildBaseList() {
+  vbaseEl.innerHTML = '<option value="">None</option>';
+  document.querySelectorAll('#pals .group').forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.querySelector('.gname') ? g.querySelector('.gname').textContent : '';
+    g.querySelectorAll('button[data-pal]').forEach(b => { if (BASE_OK.has(b.dataset.pal)) { const o = document.createElement('option'); o.value = b.dataset.pal; o.textContent = b.textContent; og.appendChild(o); } });
+    if (og.children.length) vbaseEl.appendChild(og);
+  });
+  setBase(vecBase);
+}
+function setBase(v) { vecBase = BASE_OK.has(v) ? v : ''; vbaseEl.value = vecBase; document.getElementById('vbaseOpts').hidden = !vecBase; }
+vbaseEl.addEventListener('change', () => { setBase(vbaseEl.value); persist(); });
+for (const [el, id] of [[vsensEl, 'vsensLabel'], [vwtEl, 'vwtLabel'], [vflEl, 'vflLabel'], [vtrEl, 'vtrLabel'], [vbbEl, 'vbbLabel'], [vbresEl, 'vbresLabel']]) {
   el.addEventListener('input', () => { document.getElementById(id).textContent = Math.round(el.value * 100) + '%'; persist(); });
 }
 function setVecCol(c) {
@@ -2522,6 +2568,7 @@ setVecCol(vecCol);
 document.querySelectorAll('#vecColours button').forEach(b => b.addEventListener('click', () => { setVecCol(b.dataset.vc); persist(); }));
 const vdotsBtn = document.getElementById('vdots');
 vdotsBtn.setAttribute('aria-pressed', String(vecDots));
+buildBaseList();
 vdotsBtn.addEventListener('click', () => { vecDots = !vecDots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); persist(); });
 jpgEl.addEventListener('input', () => { document.getElementById('jpgLabel').textContent = Math.round(jpgEl.value * 100) + '%'; persist(); });
 // Puts contrast, brightness, gamma and saturation back to their defaults
@@ -2540,7 +2587,7 @@ function collectLook() {
   for (const [k] of FX_DEFS) fx[k] = fxParams[k];
   return { pal, dither, filter: filterName, res: resIsAsc ? pxRes : +res.value, asc: resIsAsc ? +res.value : ascCols, charset: asciiSet, aspect: aspectKey,
     con: +conEl.value, bri: +briEl.value, sat: +satEl.value, gam: +gamEl.value, jpg: +jpgEl.value, fx,
-    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots };
+    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value };
 }
 // Checks a look from storage or from an imported file, and puts every value in range
 function cleanLook(l) {
@@ -2556,7 +2603,7 @@ function cleanLook(l) {
     charset: [...document.querySelectorAll('#charsets button')].some(b => b.dataset.set === l.charset) ? l.charset : 'all',
     aspect: (typeof l.aspect === 'string' && l.aspect in ASPECTS) ? l.aspect : 'original',
     con: num(l.con, 0.5, 2, 1), bri: num(l.bri, -100, 100, 0), sat: num(l.sat, 0, 2, 1), gam: num(l.gam, 0.5, 2, 1), jpg: num(l.jpg, 0, 1, 0), fx,
-    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false
+    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.5), vbres: num(l.vbres, 0, 1, 0.4)
   };
 }
 // Sets every control to a look, the same way tapping each one would
@@ -2575,8 +2622,8 @@ function applyLook(l) {
   updateFilterBtn();
   for (const [el, v] of [[conEl, l.con], [briEl, l.bri], [satEl, l.sat], [gamEl, l.gam], [jpgEl, l.jpg]]) { el.value = v; el.dispatchEvent(new Event('input')); }
   fxEls.forEach((el, i) => { el.value = l.fx[FX_DEFS[i][0]]; el.dispatchEvent(new Event('input')); });
-  for (const [el, v] of [[vsensEl, l.vsens], [vwtEl, l.vwt], [vflEl, l.vfl], [vtrEl, l.vtr]]) { el.value = v; el.dispatchEvent(new Event('input')); }
-  setVecCol(l.vcol); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots));
+  for (const [el, v] of [[vsensEl, l.vsens], [vwtEl, l.vwt], [vflEl, l.vfl], [vtrEl, l.vtr], [vbbEl, l.vbb], [vbresEl, l.vbres]]) { el.value = v; el.dispatchEvent(new Event('input')); }
+  setVecCol(l.vcol); setBase(l.vbase); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots));
   if (pal === 'zxr') newZxSeed();
   if (pal === 'zzr' || pal === 'zztwr') newZztSeed();
   renderFavBar();
