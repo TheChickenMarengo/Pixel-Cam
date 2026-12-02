@@ -203,6 +203,12 @@ body.sheet-a{--sh:var(--sha)}
   <div class="row" id="sizes"><button data-size="64">64 px</button><button data-size="128">128 px</button><button data-size="256">256 px</button></div>
   <div class="row spread"><span class="dim">Compression</span><span class="dim" id="jpgLabel">0%</span></div>
   <input type="range" id="jpg" min="0" max="1" step="0.05" value="0">
+  <div id="vhsRow" hidden>
+  <div class="row spread"><span class="dim">Tape wear</span><span class="dim" id="wearLabel">50%</span></div>
+  <input type="range" id="wear" min="0" max="1" step="0.05" value="0.5">
+  <div class="row spread"><span class="dim">Tape faults</span><span class="dim" id="faultLabel">50%</span></div>
+  <input type="range" id="fault" min="0" max="1" step="0.05" value="0.5">
+  </div>
   <div id="facetRow" hidden>
   <div class="row spread"><span class="dim">Facet size</span><span class="dim" id="facetLabel">50%</span></div>
   <input type="range" id="facet" min="0" max="1" step="0.05" value="0.5">
@@ -503,6 +509,9 @@ if (SAVED.sat) document.getElementById('sat').value = SAVED.sat;
 if (SAVED.gam) document.getElementById('gam').value = SAVED.gam;
 if (SAVED.jpg) jpgEl.value = Math.min(1, Math.max(0, +SAVED.jpg || 0));
 document.getElementById('jpgLabel').textContent = Math.round(jpgEl.value * 100) + '%';
+const wearEl = document.getElementById('wear'), faultEl = document.getElementById('fault');
+wearEl.value = (+SAVED.wear >= 0 && +SAVED.wear <= 1) ? +SAVED.wear : 0.5; faultEl.value = (+SAVED.fault >= 0 && +SAVED.fault <= 1) ? +SAVED.fault : 0.5;
+document.getElementById('wearLabel').textContent = Math.round(wearEl.value * 100) + '%'; document.getElementById('faultLabel').textContent = Math.round(faultEl.value * 100) + '%';
 const facetEl = document.getElementById('facet');
 facetEl.value = (+SAVED.facet >= 0 && +SAVED.facet <= 1) ? +SAVED.facet : 0.5;
 document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 100) + '%';
@@ -531,7 +540,7 @@ function writeSettings() {
     pal, dither, facing, filter: filterName,
     res: resIsAsc ? pxRes : res.value, asc: resIsAsc ? res.value : ascCols,
     charset: asciiSet, aspect: aspectKey,
-    con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, fx: fxParams, favs: [...favs],
+    con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, wear: wearEl.value, fault: faultEl.value, fx: fxParams, favs: [...favs],
     vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
   })); } catch (e) {}
 }
@@ -555,6 +564,7 @@ function updateAdjTabs() {
   document.getElementById('adjTextTab').hidden = !((pal === 'ascii' || pal === 'asciic') && !isZzt(pal));
   document.getElementById('adjLinesTab').hidden = !isVec(pal);
   document.getElementById('facetRow').hidden = pal !== 'ps1';
+  document.getElementById('vhsRow').hidden = pal !== 'vhs';
   document.getElementById('vsensName').textContent = pal === 'vecw' ? 'Shape size' : pal === 'vecr' ? 'Relief' : 'Edge sensitivity';
   document.getElementById('ridgeOpts').hidden = pal !== 'vecr';
   showAdjTab(adjTab);
@@ -810,33 +820,53 @@ function vhsRand(x, y, t) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 let vhsCopy = null;
-function vhs(d, w, h, at) {
+function vhs(d, w, h, at, wear, fault) {
+  // wear: how worn the tape is (grain, softness, row wobble). fault: how many tape faults come and go (tracking band, head-switching tear, dropouts, colour wobble). Both 0.5 by default
+  const k = (wear === undefined ? 0.5 : wear) * 2, f = (fault === undefined ? 0.5 : fault) * 2;
   if (!vhsCopy || vhsCopy.length !== d.length) vhsCopy = new Uint8ClampedArray(d.length);
   const src = vhsCopy;
   src.set(d);
   const now = at !== undefined ? at : performance.now();
-  const tick = Math.floor(now / 120);
-  const band = Math.floor(now / 70) % (h + 6) - 6;
+  const tick = Math.floor(now / 120), ft = Math.floor(now / 70);
+  const bandH = Math.round(2 + 2 * f), bandShift = Math.round(3 * f), band = ft % (h + 6) - 6;
+  const headRows = Math.max(2, Math.round(h * 0.06)), jit = Math.max(0, k - 1) * 2.2;
+  const noiseAmp = 36 * k, soft = 0.9 - 0.1 * (k - 1), lift = 134 + 6 * (k - 1);
+  const shifts = new Int16Array(h), rOff = new Int8Array(h);
   for (let y = 0; y < h; y++) {
-    const shift = (y >= band && y < band + 4) ? 3 : 0;
+    let sh = 0;
+    if (f > 0.02 && y >= band && y < band + bandH) sh += bandShift;
+    if (jit > 0) sh += Math.round((vhsRand(y, 31, tick) - 0.5) * 2 * jit); // rows wobble sideways as the tape stretches
+    if (f > 0.02 && y >= h - headRows) sh += Math.round((vhsRand(y, 57, ft) - 0.5) * w * 0.14 * f * ((y - (h - headRows) + 1) / headRows)); // the tear at the bottom, where the heads switch
+    shifts[y] = sh;
+    rOff[y] = f > 0.02 ? Math.round(Math.sin(y * 0.12 + now / 400) * f * 1.5) : 0; // colour drifts a little from row to row
+  }
+  for (let y = 0; y < h; y++) {
+    const shift = shifts[y], ro = rOff[y];
     const row = y * w * 4;
     const px = xx => row + Math.max(0, Math.min(w - 1, xx)) * 4; // clamped pixel offset within this row
-    const scan = y % 2 ? 0.8 : 1; // darker scanlines than before
+    const scan = y % 2 ? 1 - 0.2 * Math.min(1.5, k) : 1;
     for (let x = 0; x < w; x++) {
       const sx = x - shift;
       const i = row + x * 4;
-      const noise = (vhsRand(x, y, tick) - 0.5) * 36; // heavier grain than before
+      const noise = (vhsRand(x, y, tick) - 0.5) * noiseAmp;
       // Red smears 3 px to the left and blue 6 px, so colour bleeds past edges; green stays sharp but softens over 3 px
-      const r = (src[px(sx)] + src[px(sx - 1)] + src[px(sx - 2)] + src[px(sx - 3)]) / 4;
+      const sr = sx - ro;
+      const r = (src[px(sr)] + src[px(sr - 1)] + src[px(sr - 2)] + src[px(sr - 3)]) / 4;
       const g = (src[px(sx) + 1] * 2 + src[px(sx - 1) + 1] + src[px(sx + 1) + 1]) / 4;
       let b = 0;
-      for (let k = 0; k < 6; k++) b += src[px(sx - k) + 2];
+      for (let q = 0; q < 6; q++) b += src[px(sx - q) + 2];
       b /= 6;
       // Lower contrast and a faint blue lift, as on worn tape
-      d[i]   = ((r - 128) * 0.9 + 128 + noise) * scan;
-      d[i+1] = ((g - 128) * 0.9 + 128 + noise * 0.6) * scan;
-      d[i+2] = ((b - 128) * 0.9 + 134 + noise) * scan;
+      d[i]   = ((r - 128) * soft + 128 + noise) * scan;
+      d[i+1] = ((g - 128) * soft + 128 + noise * 0.6) * scan;
+      d[i+2] = ((b - 128) * soft + lift + noise) * scan;
     }
+  }
+  // Dropouts: short bright flecks where the tape lost its coating, different every moment
+  const drops = Math.floor(f * f * 3 * (0.5 + k * 0.5) + vhsRand(ft, 91, 3));
+  for (let n = 0; n < drops; n++) {
+    const y = Math.floor(vhsRand(ft, n * 7 + 1, 5) * h), x0 = Math.floor(vhsRand(ft, n * 7 + 2, 5) * w), len = 3 + Math.floor(vhsRand(ft, n * 7 + 3, 5) * Math.max(4, w * 0.12));
+    for (let x = x0; x < Math.min(w, x0 + len); x++) { const i = (y * w + x) * 4; d[i] = d[i+1] = d[i+2] = 235; }
   }
 }
 
@@ -1882,7 +1912,7 @@ self.onmessage = (e) => {
   else if (pal === 'atkinson') atkinson(d, w, h);
   else if (pal === 'md') megaDrive(d, w, h);
   else if (pal === 'sms') channelQuant(d, w, h, 4);
-  else if (pal === 'vhs') vhs(d, w, h, m.at);
+  else if (pal === 'vhs') vhs(d, w, h, m.at, m.wear, m.fault);
   else if (pal === 'ps1') ps1(d, w, h, m.at, m.facet);
   else if (pal === 'comp') composite(d, w, h, m.at);
   else if (pal === 'gbcam') gbcam(d, w, h);
@@ -2355,12 +2385,18 @@ function applyGlitch(a, seed, steady) {
   }
 }
 let cycleOnly = false; // a frozen photo is being redrawn only because the cycling colours moved
+let glitchSeed = 1, glitchSeedAt = 0;
 function drawFrame() {
   const vs = viewStamp;
   drawFrameCore();
   if (viewStamp === vs || inBase || srcOverride || isVec(pal)) return;
   if (fxParams.after > 0 && !frozen) applyAfterglow(fxParams.after);
-  if (fxParams.glitch > 0) applyGlitch(fxParams.glitch, frozen ? 12345 : Math.floor(performance.now() / 90) * 2654435761, frozen);
+  if (fxParams.glitch > 0) {
+    // A fresh random pattern each time: live, a new one about every 90 ms; on a photo, a new one whenever it is redrawn
+    const t = performance.now();
+    if (frozen || t - glitchSeedAt >= 90) { glitchSeed = (Math.random() * 4294967296) >>> 0; glitchSeedAt = t; }
+    applyGlitch(fxParams.glitch, glitchSeed, frozen);
+  }
 }
 function drawFrameCore() {
   cycleOnly = false;
@@ -2406,7 +2442,7 @@ function drawFrameCore() {
     const img = pctx.getImageData(0, 0, w, h);
     adjust(img.data);
     procBusy = true; procFrozen = frozen;
-    procWorker.postMessage({ buf: img.data.buffer, w, h, pal, dither, lut: filterLut || null, lutRgb: filterRgb, wc: webcamParams(), facet: +facetEl.value,
+    procWorker.postMessage({ buf: img.data.buffer, w, h, pal, dither, lut: filterLut || null, lutRgb: filterRgb, wc: webcamParams(), facet: +facetEl.value, wear: +wearEl.value, fault: +faultEl.value,
       at: frozen ? frozenNow : undefined }, [img.data.buffer]);
     view.style.display = 'block'; msg.style.display = 'none';
     setResText(w + ' px wide');
@@ -2431,7 +2467,7 @@ function drawFrameCore() {
     else if (pal === 'zxr') zxFx(img.data, w, h, zxPerm());
     else if (pal === 'md') megaDrive(img.data, w, h);
     else if (pal === 'sms') channelQuant(img.data, w, h, 4);
-    else if (pal === 'vhs') vhs(img.data, w, h, frozen ? frozenNow : undefined);
+    else if (pal === 'vhs') vhs(img.data, w, h, frozen ? frozenNow : undefined, +wearEl.value, +faultEl.value);
     else if (pal === 'ps1') ps1(img.data, w, h, frozen ? frozenNow : undefined, +facetEl.value);
     else if (pal === 'comp') composite(img.data, w, h, frozen ? frozenNow : undefined);
     else if (pal === 'gbcam') gbcam(img.data, w, h);
@@ -2868,7 +2904,7 @@ const fxEls = [];
 })();
 
 // Double-tap a slider to put it back to its default. Dragging does not count as a tap.
-[res, conEl, briEl, satEl, gamEl, jpgEl, facetEl, vsensEl, vwtEl, vflEl, vtrEl, vbbEl, vbresEl, vlsEl, voresEl, vrowsEl, vdepEl, ...fxEls].forEach(el => {
+[res, conEl, briEl, satEl, gamEl, jpgEl, facetEl, wearEl, faultEl, vsensEl, vwtEl, vflEl, vtrEl, vbbEl, vbresEl, vlsEl, voresEl, vrowsEl, vdepEl, ...fxEls].forEach(el => {
   let startX = 0, startY = 0, lastTap = 0;
   el.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; });
   el.addEventListener('pointerup', e => {
@@ -2991,6 +3027,7 @@ vdotsBtn.setAttribute('aria-pressed', String(vecDots));
 buildBaseList();
 vdotsBtn.addEventListener('click', () => { vecDots = !vecDots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); persist(); });
 facetEl.addEventListener('input', () => { document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 100) + '%'; persist(); });
+for (const [el, id] of [[wearEl, 'wearLabel'], [faultEl, 'faultLabel']]) el.addEventListener('input', () => { document.getElementById(id).textContent = Math.round(el.value * 100) + '%'; persist(); });
 jpgEl.addEventListener('input', () => { document.getElementById('jpgLabel').textContent = Math.round(jpgEl.value * 100) + '%'; persist(); });
 // Puts contrast, brightness, gamma and saturation back to their defaults
 document.getElementById('adjReset').addEventListener('click', () => {
@@ -3007,7 +3044,7 @@ function collectLook() {
   const fx = {};
   for (const [k] of FX_DEFS) fx[k] = fxParams[k];
   return { pal, dither, filter: filterName, res: resIsAsc ? pxRes : +res.value, asc: resIsAsc ? +res.value : ascCols, charset: asciiSet, aspect: aspectKey,
-    con: +conEl.value, bri: +briEl.value, sat: +satEl.value, gam: +gamEl.value, jpg: +jpgEl.value, facet: +facetEl.value, fx,
+    con: +conEl.value, bri: +briEl.value, sat: +satEl.value, gam: +gamEl.value, jpg: +jpgEl.value, facet: +facetEl.value, wear: +wearEl.value, fault: +faultEl.value, fx,
     vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value, vls: +vlsEl.value, vout: vecOut, vores: +voresEl.value, vrows: +vrowsEl.value, vdep: +vdepEl.value };
 }
 // Checks a look from storage or from an imported file, and puts every value in range
@@ -3023,7 +3060,7 @@ function cleanLook(l) {
     res: num(l.res, PX_RES.min, PX_RES.max, PX_RES.def), asc: num(l.asc, ASCII_COLS.min, ASCII_COLS.max, ASCII_COLS.def),
     charset: [...document.querySelectorAll('#charsets button')].some(b => b.dataset.set === l.charset) ? l.charset : 'all',
     aspect: (typeof l.aspect === 'string' && l.aspect in ASPECTS) ? l.aspect : 'original',
-    con: num(l.con, 0.5, 2, 1), bri: num(l.bri, -100, 100, 0), sat: num(l.sat, 0, 2, 1), gam: num(l.gam, 0.5, 2, 1), jpg: num(l.jpg, 0, 1, 0), facet: num(l.facet, 0, 1, 0.5), fx,
+    con: num(l.con, 0.5, 2, 1), bri: num(l.bri, -100, 100, 0), sat: num(l.sat, 0, 2, 1), gam: num(l.gam, 0.5, 2, 1), jpg: num(l.jpg, 0, 1, 0), facet: num(l.facet, 0, 1, 0.5), wear: num(l.wear, 0, 1, 0.5), fault: num(l.fault, 0, 1, 0.5), fx,
     vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vclassic: l.vclassic === true, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.85), vbres: num(l.vbres, 0, 1, 0.4), vls: num(l.vls, 0, 1, 0.8), vout: BASE_OK.has(l.vout) ? l.vout : '', vores: num(l.vores, 0, 1, 0.4), vrows: num(l.vrows, 0, 1, 0.35), vdep: num(l.vdep, 0, 1, 0)
   };
 }
@@ -3041,7 +3078,7 @@ function applyLook(l) {
   filterLut = FILTERS[filterName]; filterRgb = FILTER_RGB.has(filterName);
   document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filter === filterName)));
   updateFilterBtn();
-  for (const [el, v] of [[conEl, l.con], [briEl, l.bri], [satEl, l.sat], [gamEl, l.gam], [jpgEl, l.jpg], [facetEl, l.facet]]) { el.value = v; el.dispatchEvent(new Event('input')); }
+  for (const [el, v] of [[conEl, l.con], [briEl, l.bri], [satEl, l.sat], [gamEl, l.gam], [jpgEl, l.jpg], [facetEl, l.facet], [wearEl, l.wear], [faultEl, l.fault]]) { el.value = v; el.dispatchEvent(new Event('input')); }
   fxEls.forEach((el, i) => { el.value = l.fx[FX_DEFS[i][0]]; el.dispatchEvent(new Event('input')); });
   for (const [el, v] of [[vsensEl, l.vsens], [vwtEl, l.vwt], [vflEl, l.vfl], [vtrEl, l.vtr], [vbbEl, l.vbb], [vbresEl, l.vbres], [vlsEl, l.vls], [voresEl, l.vores], [vrowsEl, l.vrows], [vdepEl, l.vdep]]) { el.value = v; el.dispatchEvent(new Event('input')); }
   setVecCol(l.vcol); setBase(l.vbase); setOut(l.vout); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); vecClassic = l.vclassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic));
@@ -3062,7 +3099,7 @@ function randomiseLook() {
   l.filter = rnd01() < 0.35 ? 'none' : pickOf(Object.keys(FILTERS).filter(k => k !== 'random'));
   l.dither = rnd01() < 0.7;
   l.con = rndIn(0.75, 1.5); l.bri = rndIn(-20, 20); l.sat = rndIn(0.5, 1.6); l.gam = rndIn(0.75, 1.35);
-  l.jpg = rnd01() < 0.8 ? 0 : rndIn(0.2, 0.7); l.facet = rnd01();
+  l.jpg = rnd01() < 0.8 ? 0 : rndIn(0.2, 0.7); l.facet = rnd01(); l.wear = rnd01(); l.fault = rnd01();
   const fx = {}; for (const [k] of FX_DEFS) fx[k] = 0;
   const keys = FX_DEFS.map(d => d[0]);
   for (let i = Math.floor(rnd01() * 4); i > 0; i--) { const k = pickOf(keys); fx[k] = k === 'glitch' ? rndIn(0.1, 0.5) : rndIn(0.2, 0.9); }
@@ -3079,7 +3116,7 @@ function mutateLook() {
   if (rnd01() < 0.25) l.filter = rnd01() < 0.25 ? 'none' : pickOf(Object.keys(FILTERS).filter(k => k !== 'random'));
   if (rnd01() < 0.1) l.dither = !l.dither;
   l.con = nudge(l.con, 0.5, 2, 0.1); l.bri = nudge(l.bri, -100, 100, 0.08); l.sat = nudge(l.sat, 0, 2, 0.1); l.gam = nudge(l.gam, 0.5, 2, 0.08);
-  l.jpg = nudge(l.jpg, 0, 1, 0.1); l.facet = nudge(l.facet, 0, 1, 0.15);
+  l.jpg = nudge(l.jpg, 0, 1, 0.1); l.facet = nudge(l.facet, 0, 1, 0.15); l.wear = nudge(l.wear, 0, 1, 0.15); l.fault = nudge(l.fault, 0, 1, 0.15);
   const fx = {...l.fx}, keys = FX_DEFS.map(d => d[0]);
   for (const k of keys) if (fx[k] > 0) fx[k] = nudge(fx[k], 0, 1, 0.15);
   const k = pickOf(keys);
