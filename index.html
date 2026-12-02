@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v40</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v41</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -316,12 +316,6 @@ body.sheet-a{--sh:var(--sha)}
 <script>
 // Hex helpers for the generated palettes
 const hx = v => Math.round(v).toString(16).padStart(2, '0');
-// Every combination of the given channel levels (3 levels give 27 colours, 4 levels give 64)
-function grid(levels) {
-  const out = [];
-  for (const r of levels) for (const g of levels) for (const b of levels) out.push('#' + hx(r) + hx(g) + hx(b));
-  return out;
-}
 // Hue, saturation and lightness (0-1) to hex
 function hslHex(h, s, l) {
   const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
@@ -1032,7 +1026,6 @@ function getAtlas(m) {
   return asciiAtlas;
 }
 const cellSrc = document.createElement('canvas');
-const maskCv = document.createElement('canvas'), blockCv = document.createElement('canvas');
 // Resize a canvas only when its size actually changes, since resizing clears it and costs time
 function sized(cv, w, h) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return cv; }
 function cellFrame(src, sw, sh) {
@@ -1456,7 +1449,6 @@ function teleFrame(src, sw, sh) {
     for (let k = 0; k < 6; k++) {
       // A sample of a third colour goes to whichever of the two it is nearer
       const c = q[k], on = fg !== bg && (c === fg || (c !== bg && popcount3(c ^ fg) < popcount3(c ^ bg)));
-      const col = on ? F : B;
       const x0 = cx * TELE_CW + (k & 1) * 3, y0 = cy * TELE_CH + (k >> 1) * 3;
       const cp = TELE_PACK[on ? fg : bg];
       for (let y = 0, o = y0 * g.W + x0; y < 3; y++, o += g.W) { textBuf32[o] = cp; textBuf32[o+1] = cp; textBuf32[o+2] = cp; }
@@ -1553,13 +1545,13 @@ function petFrame(src, sw, sh, strict) {
   const sr = new Float32Array(16), sg = new Float32Array(16), sb = new Float32Array(16), sq = new Float32Array(16), sd = new Float32Array(16);
   const GB = P[gbg];
   for (let cy = 0; cy < g.rows; cy++) for (let cx = 0; cx < cols; cx++) {
-    let tr = 0, tg = 0, tb = 0, tq = 0, td = 0;
+    let tr = 0, tg = 0, tb = 0, td = 0;
     for (let k = 0; k < 16; k++) {
       const i = ((cy * 4 + (k >> 2)) * g.gc + cx * 4 + (k & 3)) * 4;
       const r = d[i], gg = d[i+1], b = d[i+2];
       sr[k] = r; sg[k] = gg; sb[k] = b;
       sq[k] = r * r + gg * gg + b * b;
-      tr += r; tg += gg; tb += b; tq += sq[k];
+      tr += r; tg += gg; tb += b;
       if (strict) { sd[k] = (r - GB[0]) ** 2 + (gg - GB[1]) ** 2 + (b - GB[2]) ** 2; td += sd[k]; }
     }
     // The best character is the one that leaves the least squared error between the samples and their two colours.
@@ -2962,7 +2954,6 @@ const fxEls = [];
 });
 
 function updateFilterBtn() {
-  const b = document.querySelector(`#filters button[data-filter="${filterName}"]`);
   document.getElementById('reroll').hidden = filterName !== 'random';
   updateStyleBar();
 }
@@ -3453,7 +3444,6 @@ function makeFx(canvas) {
 function fxActive() { return !fxBroken && !reviewVid && FX_DEFS.some(([k]) => k !== 'after' && k !== 'glitch' && fxParams[k] > 0); } // after and glitch are drawn into the picture itself
 const fxCv = document.getElementById('fx');
 let fxMain = null, fxExport = null;
-const fxOutCv = document.createElement('canvas');
 // Called after every frame: shows the effects overlay in place of the plain picture, or hides it when no effect is on
 function fxPresent() {
   const on = fxActive() && view.style.display !== 'none' && view.width > 0;
