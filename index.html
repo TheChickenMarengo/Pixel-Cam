@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v36</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v37</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -2330,7 +2330,7 @@ function vecDraw(src, sw, sh, trace) {
         batch.set(0, {p: rp, c: fixed, l: lvl});
       } else for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
       vctx.globalCompositeOperation = 'lighter';
-      vecStroke(vctx, batch, wd, false);
+      vecStroke(vctx, batch, wd);
     }
     vctx.globalCompositeOperation = 'source-over';
     return true;
