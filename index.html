@@ -122,6 +122,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #bottomRow #save{display:none}
 body.isFrozen #bottomRow #flip{display:none}
 body.isFrozen #bottomRow #save{display:flex}
+body.isFrozen #gifBtn{display:none}
 #adjSheet{position:fixed;left:50%;bottom:0;z-index:20;width:min(100%,560px);height:var(--sha);background:var(--panel);border:1px solid var(--edge);border-bottom:0;border-radius:8px 8px 0 0;display:flex;flex-direction:column;transform:translate(-50%,105%);transition:transform .25s;padding:0 14px calc(10px + env(safe-area-inset-bottom))}
 #adjSheet.open{transform:translate(-50%,0)}
 #adjSheet .sheetHead{flex:none;display:flex;align-items:center;justify-content:space-between;height:52px}
@@ -166,7 +167,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -468,7 +469,7 @@ const VEC_LINE = {white: [228, 240, 246], green: [112, 255, 128], amber: [255, 1
 const SAVED = (() => { try { return JSON.parse(localStorage.getItem('pixelcam') || '{}'); } catch (e) { return {}; } })();
 let pal = SAVED.pal || 'gameboy', dither = SAVED.dither !== false, facing = SAVED.facing || 'environment';
 // Screen effects: a strength from 0 to 1 for each (drawn by the overlay near the end of the script)
-const FX_DEFS = [['scan', 'Scanlines'], ['mask', 'Phosphor mask'], ['grid', 'Pixel grid'], ['shape', 'Round pixels'], ['bleed', 'Bleed'], ['chroma', 'Chroma smear'], ['bloom', 'Glow'], ['split', 'RGB split'], ['vig', 'Vignette'], ['grain', 'Film grain'], ['after', 'Phosphor persistence'], ['glitch', 'Glitch / data']];
+const FX_DEFS = [['scan', 'Scanlines'], ['mask', 'Phosphor mask'], ['grid', 'Pixel grid'], ['shape', 'Round pixels'], ['bleed', 'Bleed'], ['chroma', 'Chroma smear'], ['bloom', 'Bloom'], ['split', 'RGB split'], ['aber', 'Chromatic aberration'], ['vig', 'Vignette'], ['grain', 'Film grain'], ['after', 'Phosphor persistence'], ['glitch', 'Glitch / data']];
 const fxParams = {};
 for (const [k] of FX_DEFS) fxParams[k] = Math.min(1, Math.max(0, +((SAVED.fx || {})[k]) || 0));
 // Live frames: the camera delivers about 30 pictures a second but the screen refreshes 60 times, so a picture is only processed when the camera has a new one
@@ -3248,12 +3249,13 @@ varying vec2 v;
 uniform sampler2D u_img;
 uniform vec2 u_src;   // picture size in pixels
 uniform vec2 u_out;   // output size in pixels
-uniform float u_scan, u_vig, u_bloom, u_split, u_grid, u_mask, u_shape, u_bleed, u_chroma, u_grain, u_t;
+uniform float u_aber, u_scan, u_vig, u_bloom, u_split, u_grid, u_mask, u_shape, u_bleed, u_chroma, u_grain, u_t;
 vec3 pix(vec2 uv) { return texture2D(u_img, (floor(uv * u_src) + 0.5) / u_src).rgb; }
 // The picture at a point, with the red and blue channels pulled apart by the RGB split
 vec3 col(vec2 uv) {
   float off = u_split * 0.012;
-  return vec3(pix(uv - vec2(off, 0.0)).r, pix(uv).g, pix(uv + vec2(off, 0.0)).b);
+  vec2 d = (uv - 0.5) * u_aber * 0.05; // chromatic aberration: red and blue slide apart more toward the edges, like a cheap lens
+  return vec3(pix(uv - vec2(off, 0.0) - d).r, pix(uv).g, pix(uv + vec2(off, 0.0) + d).b);
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_t * 43.7) * 43758.5453); }
 void main() {
@@ -3304,8 +3306,9 @@ void main() {
       vec2 d = vec2(cos(a), sin(a)) / u_src;
       acc += max(texture2D(u_img, uv + d * 3.0).rgb - 0.4, 0.0);
       acc += max(texture2D(u_img, uv + d * 7.0).rgb - 0.4, 0.0);
+      acc += max(texture2D(u_img, uv + d * 14.0).rgb - 0.4, 0.0);
     }
-    c += acc / 16.0 * u_bloom * 2.4;
+    c += acc / 20.0 * u_bloom * 2.6;
   }
   if (u_grid > 0.0) {
     // Thin dark lines between the picture's pixels, fading out when the pixels are too small to show them
@@ -3345,7 +3348,7 @@ function makeFx(canvas) {
   g.enableVertexAttribArray(a);
   g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
   const loc = {};
-  for (const n of ['u_img', 'u_src', 'u_out', 'u_scan', 'u_vig', 'u_bloom', 'u_split', 'u_grid', 'u_mask', 'u_shape', 'u_bleed', 'u_chroma', 'u_grain', 'u_t']) loc[n] = g.getUniformLocation(prog, n);
+  for (const n of ['u_img', 'u_src', 'u_out', 'u_aber', 'u_scan', 'u_vig', 'u_bloom', 'u_split', 'u_grid', 'u_mask', 'u_shape', 'u_bleed', 'u_chroma', 'u_grain', 'u_t']) loc[n] = g.getUniformLocation(prog, n);
   const tex = g.createTexture();
   g.bindTexture(g.TEXTURE_2D, tex);
   for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
@@ -3360,7 +3363,7 @@ function makeFx(canvas) {
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, pic);
       g.uniform2f(loc.u_src, pic.width, pic.height);
       g.uniform2f(loc.u_out, W, H);
-      g.uniform1f(loc.u_scan, P.scan); g.uniform1f(loc.u_vig, P.vig);
+      g.uniform1f(loc.u_aber, P.aber); g.uniform1f(loc.u_scan, P.scan); g.uniform1f(loc.u_vig, P.vig);
       g.uniform1f(loc.u_bloom, P.bloom); g.uniform1f(loc.u_split, P.split); g.uniform1f(loc.u_grid, P.grid);
       g.uniform1f(loc.u_mask, P.mask); g.uniform1f(loc.u_shape, P.shape); g.uniform1f(loc.u_bleed, P.bleed); g.uniform1f(loc.u_chroma, P.chroma); g.uniform1f(loc.u_grain, P.grain);
       g.uniform1f(loc.u_t, Math.floor(performance.now() / 42) % 997); // the grain changes about 24 times a second
@@ -3505,6 +3508,111 @@ function copyFrames() {
   recRaf = requestAnimationFrame(copyFrames);
 }
 function stopCopy() { cancelAnimationFrame(recRaf); recCv = null; recCtx = null; }
+// ---- GIF export: three seconds of the live picture (with the screen effects), at a whole-number size up to about 480 px
+function lzwEncode(px, minBits) {
+  const clear = 1 << minBits, eoi = clear + 1, out = [];
+  let cur = 0, curBits = 0, size = minBits + 1, next = eoi + 1, dict = new Map();
+  const emit = (c, n) => { cur |= c << curBits; curBits += n; while (curBits >= 8) { out.push(cur & 255); cur >>>= 8; curBits -= 8; } };
+  emit(clear, size);
+  let prefix = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const b = px[i], k = prefix * 256 + b, g = dict.get(k);
+    if (g !== undefined) { prefix = g; continue; }
+    emit(prefix, size);
+    if (next < 4096) { dict.set(k, next++); if (next > (1 << size) && size < 12) size++; }
+    else { emit(clear, size); dict = new Map(); size = minBits + 1; next = eoi + 1; }
+    prefix = b;
+  }
+  emit(prefix, size); emit(eoi, size);
+  if (curBits > 0) out.push(cur & 255);
+  return out;
+}
+// One shared palette for every frame: the exact colours when there are 256 or fewer, otherwise a median-cut reduction
+function gifPalette(frames) {
+  const counts = new Map();
+  for (const f of frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length >> 2); for (let i = 0; i < u.length; i += 3) { const k = u[i] & 0xFFFFFF; counts.set(k, (counts.get(k) || 0) + 1); } }
+  let cols;
+  if (counts.size <= 256) cols = [...counts.keys()];
+  else {
+    const ch = (k, c) => (k >> (8 * c)) & 255;
+    let boxes = [[...counts]];
+    while (boxes.length < 256) {
+      let bi = -1, bl = 1;
+      for (let i = 0; i < boxes.length; i++) if (boxes[i].length > bl) { bl = boxes[i].length; bi = i; }
+      if (bi < 0) break;
+      const box = boxes[bi];
+      let best = 0, bestR = -1;
+      for (let c = 0; c < 3; c++) { let lo = 255, hi = 0; for (const [k] of box) { const v = ch(k, c); if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo > bestR) { bestR = hi - lo; best = c; } }
+      box.sort((a, b) => ch(a[0], best) - ch(b[0], best));
+      let tot = 0; for (const e of box) tot += e[1];
+      let acc = 0, cut = 1;
+      for (let i = 0; i < box.length - 1; i++) { acc += box[i][1]; cut = i + 1; if (acc >= tot / 2) break; }
+      boxes.splice(bi, 1, box.slice(0, cut), box.slice(cut));
+    }
+    cols = boxes.map(box => { let r = 0, g = 0, b = 0, t = 0; for (const [k, n] of box) { r += (k & 255) * n; g += ((k >> 8) & 255) * n; b += ((k >> 16) & 255) * n; t += n; } return (Math.round(b / t) << 16) | (Math.round(g / t) << 8) | Math.round(r / t); });
+  }
+  return cols;
+}
+async function gifEncode(frames, w, h, delayCs) {
+  const cols = gifPalette(frames);
+  const bits = Math.max(1, Math.ceil(Math.log2(cols.length))), minBits = Math.max(2, bits), tableN = 1 << Math.max(bits, 1);
+  const map = new Map(); cols.forEach((k, i) => map.set(k, i));
+  const nearest = k => {
+    const r = k & 255, g = (k >> 8) & 255, b = (k >> 16) & 255;
+    let bi = 0, bd = 1e9;
+    for (let i = 0; i < cols.length; i++) { const c = cols[i], dr = (c & 255) - r, dg = ((c >> 8) & 255) - g, db = ((c >> 16) & 255) - b, d = dr * dr + dg * dg + db * db; if (d < bd) { bd = d; bi = i; } }
+    return bi;
+  };
+  const out = [];
+  const w16 = n => out.push(n & 255, (n >> 8) & 255);
+  for (const ch of 'GIF89a') out.push(ch.charCodeAt(0));
+  w16(w); w16(h); out.push(0x80 | 0x70 | (Math.max(bits, 1) - 1), 0, 0);
+  for (let i = 0; i < tableN; i++) { const k = cols[i] === undefined ? 0 : cols[i]; out.push(k & 255, (k >> 8) & 255, (k >> 16) & 255); }
+  out.push(0x21, 0xFF, 0x0B); for (const ch of 'NETSCAPE2.0') out.push(ch.charCodeAt(0)); out.push(3, 1, 0, 0, 0);
+  for (const f of frames) {
+    const u = new Uint32Array(f.buffer, f.byteOffset, f.length >> 2), idx = new Uint8Array(u.length);
+    for (let i = 0; i < u.length; i++) { const k = u[i] & 0xFFFFFF; let j = map.get(k); if (j === undefined) { j = nearest(k); map.set(k, j); } idx[i] = j; }
+    out.push(0x21, 0xF9, 4, 4); w16(delayCs); out.push(0, 0);
+    out.push(0x2C); w16(0); w16(0); w16(w); w16(h); out.push(0);
+    out.push(minBits);
+    const data = lzwEncode(idx, minBits);
+    for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); out.push(n); for (let j = 0; j < n; j++) out.push(data[i + j]); }
+    out.push(0);
+    await new Promise(r => setTimeout(r, 0));
+  }
+  out.push(0x3B);
+  return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+}
+const gifBtn = document.getElementById('gifBtn');
+let gifBusy = false;
+gifBtn.addEventListener('click', async () => {
+  if (gifBusy || recorder || reviewVid || frozen) return;
+  gifBusy = true;
+  const vw = view.width, vh = view.height, sc = Math.max(1, Math.floor(480 / Math.max(vw, vh))), W = vw * sc, H = vh * sc;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = false;
+  const frames = [], N = 40, gap = 83;
+  let last = -1e9;
+  await new Promise(res => {
+    const step = now => {
+      if (view.width !== vw || view.height !== vh || frozen) { frames.length = 0; return res(); }
+      if (now - last >= gap) {
+        last = now;
+        cx.drawImage(fxRenderTo(W, H) || view, 0, 0, W, H);
+        frames.push(cx.getImageData(0, 0, W, H).data);
+        gifBtn.textContent = '● ' + ((N - frames.length) * gap / 1000).toFixed(1);
+      }
+      if (frames.length >= N) return res();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  if (frames.length < 2) { gifBtn.textContent = 'GIF'; gifBusy = false; showNote('GIF stopped: the picture changed or was frozen.'); return; }
+  gifBtn.textContent = 'Saving…';
+  try { download(await gifEncode(frames, W, H, 8), `pixel-${pal}-${Date.now()}.gif`); }
+  catch (e) { showNote('Could not make the GIF here.'); }
+  gifBtn.textContent = 'GIF'; gifBusy = false;
+});
 recBtn.addEventListener('click', () => {
   if (recorder) { recorder.stop(); return; }
   if (reviewVid) return;
