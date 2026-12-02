@@ -1009,7 +1009,12 @@ function getAtlas(m) {
     // brightness, so cells pick among them to avoid one repeated character
     const byDistance = v => [...asciiOut.keys()].sort((a, b) => Math.abs(asciiOut[a] - v) - Math.abs(asciiOut[b] - v));
     asciiCands = [];
-    for (let v = 0; v < 256; v++) asciiCands.push(Uint8Array.from(byDistance(v).slice(0, 6)));
+    for (let v = 0; v < 256; v++) {
+      // Only glyphs that really are about as bright as the level: in dark areas that leaves just the blank, not a haze of dim marks
+      if (v < 20) { asciiCands.push(Uint8Array.of(asciiLut[0])); continue; } // near-black stays blank, so camera noise does not show as a haze of dots
+      const near = byDistance(v).slice(0, 6), d0 = Math.abs(asciiOut[near[0]] - v), tol = 2 + v * 0.03;
+      asciiCands.push(Uint8Array.from(near.filter(g => Math.abs(asciiOut[g] - v) <= d0 + tol)));
+    }
     asciiAtlas = document.createElement('canvas');
     asciiAtlas.width = m.cw * ASCII_RAMP.length;
     asciiAtlas.height = m.ch;
