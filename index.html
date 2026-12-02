@@ -109,8 +109,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #sbSub{display:block;font-size:12px;color:#cdd8ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #controls{max-height:none}
 #panel{padding:0 14px;gap:8px;flex:0 0 auto;overflow:visible}
-#panel:empty,#panel:not(:has(:not([hidden]):not(#favWrap))){display:none}
-#favWrap{display:none}
+#favWrap{padding:0}
+#favWrap #favBar{padding-top:6px;padding-bottom:6px}
+#favBar button{height:40px}
 #navRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 #navRow button{height:52px;font-weight:500}
 #bottomRow{border-top:0;grid-template-columns:1fr auto 1fr;padding:8px 24px;gap:12px}
