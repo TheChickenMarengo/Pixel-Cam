@@ -112,6 +112,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #favWrap{padding:0}
 #favWrap #favBar{padding-top:6px;padding-bottom:6px}
 #favBar button{height:40px}
+#ver{text-align:center;font-size:10px;line-height:1;color:var(--dim);opacity:.35;padding:0 0 calc(6px + env(safe-area-inset-bottom));margin-top:-6px;pointer-events:none}
 #navRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
 #navRow button{height:52px;font-weight:500}
 #bottomRow{border-top:0;grid-template-columns:1fr auto 1fr;padding:8px 24px;gap:12px}
@@ -191,6 +192,7 @@ body.sheet-a{--sh:var(--sha)}
     <div class="side r"><button id="rec" aria-label="Record video" title="Record video"><span class="dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg></span><span class="stop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg></span><span>Video</span></button></div>
   </div>
   <div id="navRow"><button id="openStyles" aria-expanded="false">Styles</button><button id="openFilters" aria-expanded="false">Filter</button><button id="adjBtn" aria-expanded="false">Adjust</button><button id="openPresets" aria-expanded="false">Presets</button></div>
+  <div id="ver">v32</div>
 </div>
 <div id="adjSheet" aria-hidden="true">
   <div class="sheetHead"><b>Adjust</b><button id="adjDone" aria-pressed="true">Done</button></div>
