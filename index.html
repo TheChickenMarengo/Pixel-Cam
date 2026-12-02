@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v39</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v40</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -2298,7 +2298,8 @@ function vecDraw(src, sw, sh, trace) {
   if (pal === 'vecr') {
     // Ridge lines: rows of line, each lifted where the picture is bright, nearer rows hiding the ones behind
     // Rows: 14 to 90. Depth tilts the picture into a receding plane: far rows crowd together, narrow and stand lower
-    const N = vecClassic ? Math.max(14, Math.min(56, Math.round(cols / 3))) : Math.round(14 + 76 * +vrowsEl.value), dep = vecClassic ? 0 : +vdepEl.value, kz = dep * 3, invFar = 1 / (1 + kz);
+    const N = vecClassic ? Math.max(14, Math.min(90, Math.round(cols / 3 * (+vrowsEl.value / 0.35)))) :  // classic: the old count at the slider's default, scaled by the slider
+      Math.round(14 + 76 * +vrowsEl.value), dep = vecClassic ? 0 : +vdepEl.value, kz = dep * 3, invFar = 1 / (1 + kz);
     const space = VH / N, rel = 1.2 + 3.5 * sens, topY = 0.05 * dep * VH;
     for (let i = 0; i < N; i++) {
       const gy = (i + 0.5) * gh / N, y0 = Math.min(gh - 1, Math.floor(gy)), y1 = Math.min(gh - 1, y0 + 1), ft = gy - y0;
