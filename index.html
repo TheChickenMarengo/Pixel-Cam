@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v37</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v38</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -2238,7 +2238,7 @@ function vecFrame(src, sw, sh) {
   const now = frozen ? frozenNow : performance.now();
   if (!frozen && now - vecLast < 28) return; // the beam is redrawn about 30 times a second
   // The picture is traced (and the base style drawn) only about 15 times a second live; between traces the same lines are redrawn
-  const traceDue = (frozen && !cycleOnly) || !vecCache || now - vecTraceAt >= 28, tick = Math.floor(now / 60);
+  const traceDue = (frozen && !cycleOnly) || !vecCache || now - vecTraceAt >= (pal === 'vecr' ? 66 : 28), tick = Math.floor(now / 60);
   cycleOnly = false;
   // Nothing new to show: no new trace, the wobble has not stepped and there is no trail to fade
   if (!frozen && !traceDue && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
@@ -2261,7 +2261,7 @@ function vecDraw(src, sw, sh, trace) {
   const VW = ratio >= 1 ? VEC_LONG : Math.round(VEC_LONG * ratio), VH = ratio >= 1 ? Math.round(VEC_LONG / ratio) : VEC_LONG;
   const cols = +res.value;
   // Live, the picture is traced on a smaller grid (the lines are scaled up to the drawn size anyway); photos use the full grid
-  const sc = 1;
+  const sc = frozen ? 1 : pal === 'vecr' ? 0.75 : 1; // Ridge lines keep the lighter live trace; the other vector looks trace on the full grid
   const gw = Math.max(48, Math.round((pal === 'vecw' ? cols : cols * 2) * sc)), gh = Math.max(8, Math.round(gw / ratio));
   let C = vecCache;
   if (trace || !C || C.pal !== pal || C.gw !== gw || C.gh !== gh) {
@@ -2330,7 +2330,7 @@ function vecDraw(src, sw, sh, trace) {
         batch.set(0, {p: rp, c: fixed, l: lvl});
       } else for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
       vctx.globalCompositeOperation = 'lighter';
-      vecStroke(vctx, batch, wd);
+      vecStroke(vctx, batch, wd, false);
     }
     vctx.globalCompositeOperation = 'source-over';
     return true;
