@@ -820,28 +820,48 @@ function vhsRand(x, y, t) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 let vhsCopy = null;
+// A smooth wandering value between 0 and 1 (so faults swell and fade instead of switching on and off)
+function vhsDrift(t, seed) {
+  const a = Math.floor(t), fr = t - a, u = fr * fr * (3 - 2 * fr);
+  return vhsRand(a, seed, 11) * (1 - u) + vhsRand(a + 1, seed, 11) * u;
+}
 function vhs(d, w, h, at, wear, fault) {
-  // wear: how worn the tape is (grain, softness, row wobble). fault: how many tape faults come and go (tracking band, head-switching tear, dropouts, colour wobble). Both 0.5 by default
+  // wear: how worn the tape is (grain, softness, row wobble). fault: how often and how strongly real tape faults appear:
+  // a tracking band that drifts up the picture with snow and a bent edge, the bend at the bottom where the heads switch,
+  // dropouts that streak and fade, and slow colour drift. Both 0.5 by default
   const k = (wear === undefined ? 0.5 : wear) * 2, f = (fault === undefined ? 0.5 : fault) * 2;
   if (!vhsCopy || vhsCopy.length !== d.length) vhsCopy = new Uint8ClampedArray(d.length);
   const src = vhsCopy;
   src.set(d);
   const now = at !== undefined ? at : performance.now();
   const tick = Math.floor(now / 120), ft = Math.floor(now / 70);
-  const bandH = Math.round(2 + 2 * f), bandShift = Math.round(3 * f), band = ft % (h + 6) - 6;
-  const headRows = Math.max(2, Math.round(h * 0.06)), jit = Math.max(0, k - 1) * 2.2;
+  const jit = Math.max(0, k - 1) * 2.2;
   const noiseAmp = 36 * k, soft = 0.9 - 0.1 * (k - 1), lift = 134 + 6 * (k - 1);
-  const shifts = new Int16Array(h), rOff = new Int8Array(h);
+  const shifts = new Int16Array(h), rOff = new Int8Array(h), snow = new Float32Array(h);
+  // The tracking band: it climbs the picture slowly, and how strong it is comes and goes
+  const evT = f > 0.02 ? Math.min(1, 0.3 + 0.7 * Math.max(0, Math.min(1, (vhsDrift(now / 3500, 1) - 0.4) / 0.3))) * Math.min(1, f) : 0;
+  const bandH = Math.max(3, Math.round(h * (0.06 + 0.04 * f))), bandY = h * (1.25 - ((now / 11000) % 1.4)) - bandH;
+  const headRows = Math.max(3, Math.round(h * 0.05));
   for (let y = 0; y < h; y++) {
-    let sh = 0;
-    if (f > 0.02 && y >= band && y < band + bandH) sh += bandShift;
+    let sh = 0, sn = 0;
     if (jit > 0) sh += Math.round((vhsRand(y, 31, tick) - 0.5) * 2 * jit); // rows wobble sideways as the tape stretches
-    if (f > 0.02 && y >= h - headRows) sh += Math.round((vhsRand(y, 57, ft) - 0.5) * w * 0.14 * f * ((y - (h - headRows) + 1) / headRows)); // the tear at the bottom, where the heads switch
-    shifts[y] = sh;
-    rOff[y] = f > 0.02 ? Math.round(Math.sin(y * 0.12 + now / 400) * f * 1.5) : 0; // colour drifts a little from row to row
+    if (evT > 0) {
+      const t = (y - bandY) / bandH;
+      if (t > -1.6 && t < 1) {
+        if (t >= 0) { const bell = Math.sin(Math.PI * t); sn = 0.55 * bell * evT; sh += Math.round(Math.sin(y * 0.8 + now / 55) * 3 * evT * bell + 2 * evT * bell); }
+        else sh += Math.round(-t * 2.2 * f * evT); // just above the band the picture leans over
+      }
+    }
+    if (f > 0.02 && y >= h - headRows) { // the bend where the heads switch: the lines drift further left toward the bottom
+      const r = (y - (h - headRows) + 1) / headRows;
+      sh -= Math.round(r * r * w * 0.05 * Math.min(1.2, f) + (vhsRand(y, 57, ft) - 0.5) * 1.5);
+      sn = Math.max(sn, 0.12 * r * Math.min(1, f));
+    }
+    shifts[y] = sh; snow[y] = sn;
+    rOff[y] = f > 0.02 ? Math.round(Math.sin(y * 0.03 + now / 1700) * f * 1.3) : 0; // colour drifts slowly, row to row
   }
   for (let y = 0; y < h; y++) {
-    const shift = shifts[y], ro = rOff[y];
+    const shift = shifts[y], ro = rOff[y], sn = snow[y];
     const row = y * w * 4;
     const px = xx => row + Math.max(0, Math.min(w - 1, xx)) * 4; // clamped pixel offset within this row
     const scan = y % 2 ? 1 - 0.2 * Math.min(1.5, k) : 1;
@@ -857,16 +877,26 @@ function vhs(d, w, h, at, wear, fault) {
       for (let q = 0; q < 6; q++) b += src[px(sx - q) + 2];
       b /= 6;
       // Lower contrast and a faint blue lift, as on worn tape
-      d[i]   = ((r - 128) * soft + 128 + noise) * scan;
-      d[i+1] = ((g - 128) * soft + 128 + noise * 0.6) * scan;
-      d[i+2] = ((b - 128) * soft + lift + noise) * scan;
+      let rr = ((r - 128) * soft + 128 + noise) * scan, gg = ((g - 128) * soft + 128 + noise * 0.6) * scan, bb = ((b - 128) * soft + lift + noise) * scan;
+      if (sn > 0) { const nv = 50 + vhsRand(x, y, ft * 3 + 5) * 190; rr += (nv - rr) * sn; gg += (nv - gg) * sn; bb += (nv * 1.04 - bb) * sn; } // snow where the heads lose the track
+      d[i] = rr; d[i+1] = gg; d[i+2] = bb;
     }
   }
-  // Dropouts: short bright flecks where the tape lost its coating, different every moment
-  const drops = Math.floor(f * f * 3 * (0.5 + k * 0.5) + vhsRand(ft, 91, 3));
+  // Dropouts: where the tape lost some coating, a streak flashes bright (or occasionally dark), a row or two high, fading at the ends and ringing a little after
+  const drops = Math.floor(f * f * 2.4 * (0.5 + k * 0.5) + vhsRand(ft, 91, 3));
   for (let n = 0; n < drops; n++) {
-    const y = Math.floor(vhsRand(ft, n * 7 + 1, 5) * h), x0 = Math.floor(vhsRand(ft, n * 7 + 2, 5) * w), len = 3 + Math.floor(vhsRand(ft, n * 7 + 3, 5) * Math.max(4, w * 0.12));
-    for (let x = x0; x < Math.min(w, x0 + len); x++) { const i = (y * w + x) * 4; d[i] = d[i+1] = d[i+2] = 235; }
+    const y0 = Math.floor(vhsRand(ft, n * 9 + 1, 5) * h), x0 = Math.floor(vhsRand(ft, n * 9 + 2, 5) * w);
+    const len = Math.max(6, Math.floor((0.06 + vhsRand(ft, n * 9 + 3, 5) * 0.22) * w)), dark = vhsRand(ft, n * 9 + 4, 5) < 0.22;
+    for (let q = 0; q < 2; q++) {
+      const y = y0 + q; if (y >= h) break;
+      const xs = x0 + q * 3, ln = q ? Math.round(len * 0.6) : len, amp = q ? 0.55 : 0.92;
+      for (let x = xs; x < Math.min(w, xs + ln + Math.round(len * 0.3)); x++) {
+        const t = (x - xs) / ln, edge = t < 0 ? 0 : t < 0.12 ? t / 0.12 : t < 1 ? 1 : Math.max(0, 1 - (t - 1) / 0.3) * 0.35; // sharp start, ragged end, a faint tail
+        const a = edge * amp * (0.75 + 0.25 * vhsRand(x, y, ft));
+        const i = (y * w + x) * 4, target = dark ? 20 : 238;
+        d[i] += (target - d[i]) * a; d[i+1] += (target - d[i+1]) * a; d[i+2] += (target - d[i+2]) * a;
+      }
+    }
   }
 }
 
@@ -1887,7 +1917,7 @@ const procCv = document.createElement('canvas');
 function buildWorkerSource() {
   const palettes = {};
   for (const k in PALETTES) if (PALETTES[k] && PALETTES[k].rgb) palettes[k] = { mode: PALETTES[k].mode, rgb: PALETTES[k].rgb };
-  const fns = [quantise, nearest, nearestCached, diffuse, lumaBuf, mono1, atkinson, channelQuant, vhsRand, vhs, ps1, gbcam, boxRow, composite, atariST, atariLynx, amigaHam, megaDrive, cpcMode1, c64Multi, appleHires, blueNoise, applyFilter, jpegPlane, jpegBlocks, softBlur, fringePass, webcam];
+  const fns = [quantise, nearest, nearestCached, diffuse, lumaBuf, mono1, atkinson, channelQuant, vhsRand, vhsDrift, vhs, ps1, gbcam, boxRow, composite, atariST, atariLynx, amigaHam, megaDrive, cpcMode1, c64Multi, appleHires, blueNoise, applyFilter, jpegPlane, jpegBlocks, softBlur, fringePass, webcam];
   return `
 let dither = true, pal = 'gameboy', LUTS = {}, bufCache = null, vhsCopy = null, compBuf = null;
 let stPal = null, stTick = 0, mdPal = null, mdTick = 0, cpcPal = null, cpcTick = 0, lynxPal = null, lynxTick = 0, hamPal = null, hamTick = 0;
