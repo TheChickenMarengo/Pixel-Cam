@@ -1940,6 +1940,7 @@ function startWorker() {
       // Drop a result that no longer matches the screen, and redraw in its place
       if (m.w !== view.width || m.h !== view.height || m.pal !== pal || procFrozen !== frozen) { dirty = true; return; }
       vctx.putImageData(new ImageData(new Uint8ClampedArray(m.buf), m.w, m.h), 0, 0);
+      postFx();
       viewStamp++;
       fxStale = true;
     };
@@ -2385,11 +2386,10 @@ function applyGlitch(a, seed, steady) {
   }
 }
 let cycleOnly = false; // a frozen photo is being redrawn only because the cycling colours moved
-let glitchSeed = 1, glitchSeedAt = 0;
-function drawFrame() {
-  const vs = viewStamp;
-  drawFrameCore();
-  if (viewStamp === vs || inBase || srcOverride || isVec(pal)) return;
+let glitchSeed = 1, glitchSeedAt = 0, asyncDraw = false;
+// Afterglow and glitch are drawn on top of the finished picture, whichever way it was made
+function postFx() {
+  if (inBase || srcOverride || (isVec(pal) && !frozen)) return; // the vector styles keep their own trails live, so only a photo gets the effects
   if (fxParams.after > 0 && !frozen) applyAfterglow(fxParams.after);
   if (fxParams.glitch > 0) {
     // A fresh random pattern each time: live, a new one about every 90 ms; on a photo, a new one whenever it is redrawn
@@ -2397,6 +2397,13 @@ function drawFrame() {
     if (frozen || t - glitchSeedAt >= 90) { glitchSeed = (Math.random() * 4294967296) >>> 0; glitchSeedAt = t; }
     applyGlitch(fxParams.glitch, glitchSeed, frozen);
   }
+}
+function drawFrame() {
+  const vs = viewStamp;
+  asyncDraw = false;
+  drawFrameCore();
+  if (viewStamp === vs || asyncDraw) return; // when a worker is making the picture, its result gets the effects instead
+  postFx();
 }
 function drawFrameCore() {
   cycleOnly = false;
@@ -2442,6 +2449,7 @@ function drawFrameCore() {
     const img = pctx.getImageData(0, 0, w, h);
     adjust(img.data);
     procBusy = true; procFrozen = frozen;
+    asyncDraw = true;
     procWorker.postMessage({ buf: img.data.buffer, w, h, pal, dither, lut: filterLut || null, lutRgb: filterRgb, wc: webcamParams(), facet: +facetEl.value, wear: +wearEl.value, fault: +faultEl.value,
       at: frozen ? frozenNow : undefined }, [img.data.buffer]);
     view.style.display = 'block'; msg.style.display = 'none';
