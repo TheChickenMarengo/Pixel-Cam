@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v34</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v35</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -1082,8 +1082,8 @@ function cellFrame(src, sw, sh) {
       const target = colour ? lum(cx, cy) / Math.max(1, bl[cy * cols + cx]) * 235 : lum(cx, cy);
       // Choose among the glyphs for this brightness by a fixed per-cell hash: varied, but steady from frame to frame
       const cands = asciiCands[Math.min(255, Math.round(target))];
-      // Mono: only the bright end varies its glyphs (that was its purpose); below that the single closest glyph, as before, so dark areas stay clean
-      const glyph = (!colour && target < 180) ? asciiLut[Math.min(255, Math.round(target))] : cands[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % cands.length];
+      // Mono: glyphs vary from the midtones up; only the darkest levels use the single closest glyph, so dark areas stay clean
+      const glyph = (!colour && target < 48) ? asciiLut[Math.min(255, Math.round(target))] : cands[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % cands.length];
       if (ASCII_RAMP[glyph] === ' ') continue;
       const A = asciiAlpha[glyph];
       // Mono: the glyph colour #d8ffd8. Colour: the cell's own colour
