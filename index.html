@@ -237,10 +237,6 @@ body.t-xp #bottomRow #shoot:active{transform:none;filter:brightness(.92)}
 @media (orientation: landscape) and (max-height: 600px) { body.themed #titleBar{display:none} }
 
 /* More app looks: Mac System 7, Atari GEM, CDE, green terminal, MS-DOS, Amiga Workbench and Windows 3.1. Same rule as before: only buttons, bars, sliders, lists and fields change; the picture is never touched. */
-#menuBar{display:none}
-body:is(.t-m7,.t-gem,.t-dos,.t-w31) #menuBar{display:flex;flex:none;align-items:center;font-size:13px}
-body:is(.t-m7,.t-gem,.t-dos) #menuBar{order:-1}
-#menuBar .clk{margin-left:auto;font-weight:normal}
 body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31){--cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 13'%3E%3Cpath fill-rule='evenodd' d='M0 3h4V0h8v3h4v10H0zM8 5a3 3 0 100 6 3 3 0 000-6z'/%3E%3C/svg%3E")}
 body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) button{border-radius:0}
 body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) button:active{background:var(--accent);color:var(--on)}
@@ -280,7 +276,6 @@ body:is(.t-m7,.t-cde) #pals button.fav::after{content:'\2605';margin-left:auto}
 body.t-m7{--bg:#fff;--panel:#fff;--ink:#000;--dim:#555;--accent:#000;--edge:#000;--btn:#fff;--on:#fff;--fb:#fff;--fi:#000;--leg:#000;font-family:Geneva,"Lucida Grande",Verdana,sans-serif;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/2px 2px}
 body.t-m7 button{border-radius:8px;box-shadow:1px 1px 0 #000}
 body.t-m7 .sheetHead button{right:8px;box-shadow:none}
-body.t-m7 #menuBar{height:26px;gap:16px;padding:0 10px;background:#fff;border-bottom:2px solid #000;font-weight:bold}
 body.t-m7 #titleBar{height:26px;margin:6px 6px 0;padding:0;position:relative;justify-content:center;background:repeating-linear-gradient(#000 0 1px,#fff 1px 3px) center/100% 14px no-repeat,#fff;color:#000;border:2px solid #000;border-radius:0;text-shadow:none}
 body.t-m7 #titleBar>svg,body.t-m7 #titleBar i:not(.capx){display:none}
 body.t-m7 #titleBar span{flex:none;background:#fff;padding:0 12px}
@@ -302,7 +297,6 @@ body.t-m7 #bottomRow #shoot{border:2px solid #000;border-radius:10px;box-shadow:
 /* Atari TOS / GEM */
 body.t-gem{--bg:#fff;--panel:#fff;--ink:#000;--dim:#000;--accent:#000;--edge:#000;--btn:#fff;--on:#fff;--fb:#fff;--fi:#000;font-family:"Atari ST",Helvetica,Arial,sans-serif;background:#0a0}
 body.t-gem button{border:2px solid #000}
-body.t-gem #menuBar{height:28px;gap:22px;padding:0 12px;background:#fff;border-bottom:2px solid #000;font-weight:bold}
 body.t-gem #titleBar{height:30px;margin:6px 6px 0;padding:0 4px;position:relative;justify-content:center;background:#fff;color:#000;border:2px solid #000;border-radius:0}
 body.t-gem #titleBar>svg,body.t-gem #titleBar i:first-of-type{display:none}
 body.t-gem #titleBar span{text-align:center}
@@ -396,7 +390,6 @@ body.t-term #bottomRow #shoot::after{content:'[ SNAP ]'}
 body.t-dos{--bg:#00a;--panel:#00a;--ink:#aaa;--dim:#5ff;--accent:#0aa;--edge:#aaa;--btn:#aaa;--on:#000;--fb:#000;--fi:#aaa;font-family:"Courier New",Menlo,monospace;font-size:12px;background:#00a;border:4px double #fff}
 body.t-dos button{color:#000;border:0;box-shadow:2px 2px 0 #000}
 body.t-dos button[aria-pressed="true"],body.t-dos button:active{box-shadow:2px 2px 0 #000}
-body.t-dos #menuBar{height:24px;gap:16px;padding:0 8px;background:#0aa;color:#000;font-size:12px}
 body.t-dos #titleBar{height:26px;padding:0 8px;position:relative;justify-content:center;background:transparent;color:#fff;border-bottom:1px solid #aaa}
 body.t-dos #titleBar>svg,body.t-dos #titleBar i:not(.capx){display:none}
 body.t-dos #titleBar span{flex:none;white-space:pre}
@@ -463,7 +456,6 @@ body.t-w31 #titleBar i:nth-of-type(1){right:26px}
 body.t-w31 #titleBar i:nth-of-type(1)::before{content:'\25BC'}
 body.t-w31 #titleBar i:nth-of-type(2){right:2px}
 body.t-w31 #titleBar i:nth-of-type(2)::before{content:'\25B2'}
-body.t-w31 #menuBar{height:26px;gap:16px;padding:0 8px;margin:0 6px;background:#fff;color:#000;border:solid #c0c0c0;border-width:0 3px 1px;border-bottom-color:#000;box-shadow:-1px 0 0 #000,1px 0 0 #000}
 body.t-w31 #stage{border:solid #c0c0c0;border-width:0 3px;box-shadow:-1px 0 0 #000,1px 0 0 #000}
 body.t-w31 #controls{border:3px solid #c0c0c0;border-top:0;margin-bottom:6px;box-shadow:-1px 0 0 #000,1px 0 0 #000,0 1px 0 #000}
 body.t-w31 #frame{box-shadow:0 0 0 1px #000}
@@ -481,7 +473,6 @@ body.t-w31 #navRow::before{content:'Program Manager - Pixel Cam';grid-column:1/-
 body.t-w31 #navRow button{background:#fff;border:0;box-shadow:none;height:40px}
 body.t-w31 #bottomRow #shoot{border:1px solid #000;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080,1px 1px 0 #000}
 @media (orientation: landscape) and (max-height: 600px) {
-  body.themed #menuBar{display:none}
   body:is(.t-m7,.t-gem,.t-w31) :is(#stage,#controls){margin:0;border-width:0;box-shadow:none}
   body.t-term #navRow,body.t-w31 #navRow,body.t-cde #navRow{margin:0}
   body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot{width:80px}
@@ -490,12 +481,11 @@ body.t-w31 #bottomRow #shoot{border:1px solid #000;box-shadow:inset 1px 1px #fff
 </head>
 <body>
 <div id="titleBar" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="10" fill="#c0c0c0" stroke="#000"/><rect x="5" y="2" width="6" height="3" fill="#808080" stroke="#000"/><circle cx="8" cy="9" r="3" fill="#000080" stroke="#000"/></svg><span>Pixel Cam</span><i class="cap">_</i><i class="cap">&#9633;</i><i class="cap capx">x</i></div>
-<div id="menuBar" aria-hidden="true"></div>
 <div id="stage">
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v44</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div id="topBar"><span id="ver">v45</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -3369,17 +3359,9 @@ function applyTheme() {
   b.classList.toggle('themed', uiTheme !== 'dark');
   document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_META[uiTheme]);
   document.querySelectorAll('#themes button').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.theme === uiTheme)));
-  drawMenu();
   syncRanges();
   if (typeof fit === 'function') requestAnimationFrame(fit);
 }
-// Menu bar text for the looks that have one; the Mac clock follows the real time
-const MENUS = { m7: ['File', 'Edit', 'View', 'Special', '|@clock'], gem: ['Desk', 'File', 'Camera', 'Options'], dos: ['Left', 'Files', 'Commands', 'Options', '|Right'], w31: ['File', 'Edit', 'View', 'Help'] };
-const clockText = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-function drawMenu() {
-  document.getElementById('menuBar').innerHTML = (MENUS[uiTheme] || []).map(t => t[0] === '|' ? '<span class="clk">' + (t === '|@clock' ? clockText() : t.slice(1)) + '</span>' : '<span>' + t + '</span>').join('');
-}
-setInterval(() => { const c = document.querySelector('#menuBar .clk'); if (c && uiTheme === 'm7') c.textContent = clockText(); }, 30000);
 // Style lists: give each style button its group name (the MS-DOS list shows it as a Type column)
 document.querySelectorAll('#pals .group').forEach(g => { const n = g.querySelector('.gname'); if (n) g.querySelectorAll('.grid button').forEach(b => { b.dataset.grp = n.textContent; }); });
 // Slider fill (the terminal and MS-DOS bars fill up to the value)
