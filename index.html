@@ -237,31 +237,31 @@ body.t-xp #bottomRow #shoot:active{transform:none;filter:brightness(.92)}
 @media (orientation: landscape) and (max-height: 600px) { body.themed #titleBar{display:none} }
 
 /* More app looks: Mac System 7, Atari GEM, CDE, green terminal, MS-DOS, Amiga Workbench and Windows 3.1. Same rule as before: only buttons, bars, sliders, lists and fields change; the picture is never touched. */
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31){--cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 13'%3E%3Cpath fill-rule='evenodd' d='M0 3h4V0h8v3h4v10H0zM8 5a3 3 0 100 6 3 3 0 000-6z'/%3E%3C/svg%3E")}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) button{border-radius:0}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) button:active{background:var(--accent);color:var(--on)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) :is(#topBar button,#styleBar button.ar,#backLive){background:var(--btn)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #styleBtn{background:var(--btn);border:1px solid var(--edge)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) :is(select,#presetName){background:var(--fb);color:var(--fi);border:1px solid var(--edge);border-radius:0}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #stage{background:var(--bg)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) :is(#drawer,#adjSheet,#setSheet){border-radius:0}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) :is(#adjDone,#setDone)[aria-pressed]{background:var(--btn);color:var(--ink);font-weight:normal;border-color:var(--edge)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) .sheetHead{position:relative;justify-content:center!important;height:30px!important;margin:0 0 8px;padding:0!important}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) .sheetHead b{font-size:13px!important}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) .sheetHead button{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:22px;padding:0 10px;font-size:12px}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot{position:relative;width:104px;height:64px;padding:0;border-radius:0;background:var(--btn);color:var(--ink);border:1px solid var(--edge)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot::before{content:'';position:absolute;left:50%;top:9px;width:30px;height:24px;margin-left:-15px;background:currentColor;-webkit-mask:var(--cam) center/contain no-repeat;mask:var(--cam) center/contain no-repeat}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot::after{content:'Snap';position:absolute;left:0;right:0;bottom:7px;text-align:center;font-weight:bold;font-size:13px;line-height:14px;color:inherit}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot.frozen{background:var(--accent);color:var(--on);border-color:var(--accent)}
-body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot:active{transform:none}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64){--cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 13'%3E%3Cpath fill-rule='evenodd' d='M0 3h4V0h8v3h4v10H0zM8 5a3 3 0 100 6 3 3 0 000-6z'/%3E%3C/svg%3E")}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) button{border-radius:0}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) button:active{background:var(--accent);color:var(--on)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) :is(#topBar button,#styleBar button.ar,#backLive){background:var(--btn)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #styleBtn{background:var(--btn);border:1px solid var(--edge)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) :is(select,#presetName){background:var(--fb);color:var(--fi);border:1px solid var(--edge);border-radius:0}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #stage{background:var(--bg)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) :is(#drawer,#adjSheet,#setSheet){border-radius:0}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) :is(#adjDone,#setDone)[aria-pressed]{background:var(--btn);color:var(--ink);font-weight:normal;border-color:var(--edge)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) .sheetHead{position:relative;justify-content:center!important;height:30px!important;margin:0 0 8px;padding:0!important}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) .sheetHead b{font-size:13px!important}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) .sheetHead button{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:22px;padding:0 10px;font-size:12px}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot{position:relative;width:104px;height:64px;padding:0;border-radius:0;background:var(--btn);color:var(--ink);border:1px solid var(--edge)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot::before{content:'';position:absolute;left:50%;top:9px;width:30px;height:24px;margin-left:-15px;background:currentColor;-webkit-mask:var(--cam) center/contain no-repeat;mask:var(--cam) center/contain no-repeat}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot::after{content:'Snap';position:absolute;left:0;right:0;bottom:7px;text-align:center;font-weight:bold;font-size:13px;line-height:14px;color:inherit}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot.frozen{background:var(--accent);color:var(--on);border-color:var(--accent)}
+body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot:active{transform:none}
 /* list-style Styles pickers: one column (Atari GEM, terminal, MS-DOS, Windows 3.1) */
-body:is(.t-gem,.t-term,.t-dos,.t-w31) #pals{gap:0}
-body:is(.t-gem,.t-term,.t-dos,.t-w31) #pals .group{align-items:stretch;gap:0}
-body:is(.t-gem,.t-term,.t-dos,.t-w31) .grid{flex-direction:column;flex-wrap:nowrap;gap:0}
-body:is(.t-gem,.t-term,.t-dos,.t-w31) .grid button{flex:0 0 auto;width:100%;text-align:left;border:0;background:transparent;box-shadow:none;padding:9px 14px;display:flex;align-items:center}
-body:is(.t-gem,.t-term,.t-dos,.t-w31) .grid button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
-body:is(.t-gem,.t-term,.t-dos,.t-w31) #pals button.fav::after{content:'\2605';margin-left:auto}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) #pals{gap:0}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) #pals .group{align-items:stretch;gap:0}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) .grid{flex-direction:column;flex-wrap:nowrap;gap:0}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) .grid button{flex:0 0 auto;width:100%;text-align:left;border:0;background:transparent;box-shadow:none;padding:9px 14px;display:flex;align-items:center}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) .grid button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+body:is(.t-gem,.t-term,.t-dos,.t-w31,.t-wt,.t-c64) #pals button.fav::after{content:'\2605';margin-left:auto}
 /* boxed groups with a legend (Mac, CDE, terminal, Amiga) */
 body:is(.t-m7,.t-cde,.t-term,.t-ami) #pals .group{align-items:stretch;border:1px solid var(--edge);padding:14px 8px 6px;position:relative;margin-top:6px}
 body:is(.t-m7,.t-cde,.t-term,.t-ami) #pals .gname{position:absolute;top:-9px;left:10px;background:var(--panel);padding:0 5px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--leg)}
@@ -482,10 +482,129 @@ body.t-w31 #navRow button:nth-child(2)::before{background-image:url("data:image/
 body.t-w31 #navRow button:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2234%22 height=%2230%22 viewBox=%220 0 34 30%22 aria-hidden=%22true%22 shape-rendering=%22crispEdges%22%3E%3Crect x=%224%22 y=%226%22 width=%2226%22 height=%223%22 fill=%22%23808080%22/%3E%3Crect x=%224%22 y=%2214%22 width=%2226%22 height=%223%22 fill=%22%23808080%22/%3E%3Crect x=%224%22 y=%2222%22 width=%2226%22 height=%223%22 fill=%22%23808080%22/%3E%3Crect x=%2218%22 y=%223%22 width=%225%22 height=%229%22 fill=%22%23c0c0c0%22 stroke=%22%23000%22/%3E%3Crect x=%228%22 y=%2211%22 width=%225%22 height=%229%22 fill=%22%23c0c0c0%22 stroke=%22%23000%22/%3E%3Crect x=%2220%22 y=%2219%22 width=%225%22 height=%229%22 fill=%22%23c0c0c0%22 stroke=%22%23000%22/%3E%3C/svg%3E")}
 body.t-w31 #navRow button:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2234%22 height=%2230%22 viewBox=%220 0 34 30%22 aria-hidden=%22true%22 shape-rendering=%22crispEdges%22%3E%3Crect x=%224%22 y=%223%22 width=%2226%22 height=%2225%22 fill=%22%23000080%22 stroke=%22%23000%22/%3E%3Crect x=%229%22 y=%223%22 width=%2216%22 height=%229%22 fill=%22%23c0c0c0%22/%3E%3Crect x=%229%22 y=%2217%22 width=%2216%22 height=%2211%22 fill=%22%23fff%22/%3E%3C/svg%3E")}
 body.t-w31 #bottomRow #shoot{border:1px solid #000;box-shadow:inset 1px 1px #fff,inset -1px -1px #808080,1px 1px 0 #000}
+/* Windows Terminal (as a code editor) and Commodore 64 BASIC */
+body.t-wt{--bg:#0c0c0c;--panel:#0c0c0c;--ink:#cccccc;--dim:#767676;--accent:#3b78ff;--edge:#3a3a3a;--btn:#1a1a1a;--on:#ffffff;--fb:#0c0c0c;--fi:#cccccc;font-family:"Cascadia Mono",Consolas,monospace;background:#0c0c0c}
+body.t-wt button{border-radius:4px;border-color:#3a3a3a}
+body.t-wt #titleBar{height:34px;background:#0c0c0c;color:#cccccc;border-bottom:1px solid #3a3a3a;box-shadow:none;border-radius:0}
+body.t-wt #titleBar>svg{display:none}
+body.t-wt #titleBar span{text-align:center;font-weight:600;font-size:13px}
+body.t-wt #titleBar .cap{background:none;box-shadow:none;border:0;color:#767676;width:28px}
+body.t-wt #frame{box-shadow:0 0 0 1px #3a3a3a}
+body.t-wt :is(#drawer,#adjSheet,#setSheet){border:1px solid #3a3a3a;border-bottom:0}
+body.t-wt .sheetHead{background:#0c0c0c;color:#cccccc;border-bottom:1px solid #3a3a3a}
+body.t-wt #bottomRow #shoot{width:84px;height:84px;border-radius:50%;border:3px solid #3b78ff;background:#0c0c0c;color:#3b78ff}
+body.t-wt #bottomRow #shoot::before{top:20px}
+body.t-wt #bottomRow #shoot::after{display:none}
+body.t-wt input[type=range]{height:28px}
+body.t-wt input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#3b78ff var(--p,50%),#3a3a3a var(--p,50%))}
+body.t-wt input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#cccccc;border:2px solid #3b78ff}
+body.t-wt #titleBar{justify-content:flex-start;padding:0;background:#1f1f1f;gap:0}
+body.t-wt #titleBar span{flex:none;text-align:left;background:#0c0c0c;padding:0 14px;height:100%;display:flex;align-items:center;border-top:2px solid #3b78ff;font-weight:normal;font-family:"Cascadia Mono",Consolas,monospace}
+body.t-wt #titleBar span::before{content:'>_';color:#3b78ff;margin-right:8px;font-weight:bold}
+body.t-wt #titleBar span::after{content:'\00d7';margin-left:14px;color:#767676}
+body.t-wt #titleBar::after{content:'+  \2304';margin-left:10px;color:#767676;letter-spacing:.6em}
+body.t-wt #titleBar .cap{width:34px;height:34px;color:#ccc}
+body.t-wt #titleBar i:nth-of-type(1){margin-left:auto}
+body.t-wt #titleBar .capx:hover{background:#c42b1c}
+body.t-wt #styleBtn{background:#0c0c0c;border-color:#3a3a3a}
+body.t-wt #sbName::before{content:'PS> ';color:#16c60c}
+body.t-wt #sbName{font-size:14px;white-space:nowrap;font-family:"Cascadia Mono",Consolas,monospace}
+body.t-wt #ver::before{content:'Campbell ';}
+body.t-wt #drawer,body.t-wt #adjSheet,body.t-wt #setSheet{background:rgba(28,28,28,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:8px 8px 0 0;border-color:#4a4a4a}
+body.t-wt .sheetHead{background:transparent;border-bottom:1px solid #333;justify-content:flex-start!important;padding:0 12px!important;font-family:"Cascadia Mono",Consolas,monospace}
+body.t-wt .sheetHead b::before{content:'> ';color:#3b78ff}
+body.t-wt #drawerTabs{border-bottom:1px solid #333}
+body.t-wt #pals{background:transparent}
+body.t-wt #pals .gname{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#767676;padding:10px 14px 4px}
+body.t-wt #pals .grid button{color:#ccc;padding:9px 14px;border-left:3px solid transparent;font-size:14px}
+body.t-wt #pals .grid button[aria-pressed="true"]{background:#2b2b2b;color:#fff;border-left-color:#3b78ff}
+body.t-wt #pals .grid button::after{content:'';}
+body.t-wt .dim,body.t-wt label{font-family:"Cascadia Mono",Consolas,monospace}
+body.t-wt #navRow{gap:0;border-top:1px solid #333;padding:0}
+body.t-wt #navRow button{border:0;border-right:1px solid #333;border-radius:0;background:#1f1f1f;height:44px;color:#ccc}
+body.t-wt #navRow button:nth-child(1)::after{content:' ^1'}
+body.t-wt #navRow button:nth-child(2)::after{content:' ^2'}
+body.t-wt #navRow button:nth-child(3)::after{content:' ^3'}
+body.t-wt #navRow button:nth-child(4)::after{content:' ^4'}
+body.t-wt #navRow button::after{color:#767676;font-size:11px;margin-left:4px}
+body.t-wt #navRow button[aria-expanded="true"],body.t-wt #navRow button[aria-pressed="true"]{background:#0c0c0c;box-shadow:inset 0 2px 0 #3b78ff;color:#fff}
+body.t-wt #bottomRow #shoot{border-radius:4px;width:104px;height:56px;border:1px solid #3b78ff}
+body.t-wt #bottomRow #shoot::before{top:8px;width:22px;height:18px;margin-left:-11px}
+body.t-wt #bottomRow #shoot::after{display:block;content:'Enter';bottom:6px;font-weight:normal;font-family:"Cascadia Mono",Consolas,monospace;font-size:12px}
+body.t-wt #topBar button{background:#1f1f1f}
+body.t-wt #styleName{background:#0c0c0c;color:#16c60c;border:1px solid #333;font-family:"Cascadia Mono",Consolas,monospace}
+body.t-wt #titleBar span{order:-1;background:#1e1e1e;border-top:2px solid #3b78ff}
+body.t-wt #titleBar span::before{content:'{} ';color:#e5c07b;margin-right:2px}
+body.t-wt #titleBar span::after{content:'\00d7'}
+body.t-wt #titleBar::before{content:'style.json  \00d7';order:0;color:#767676;padding:0 14px;display:flex;align-items:center;height:100%;font-size:13px;background:#181818;border-right:1px solid #2b2b2b}
+body.t-wt #titleBar::after{content:'\2304';order:1}
+body.t-wt #sbName::before{content:'style = "';color:#9cdcfe;font-weight:normal;font-size:13px}
+body.t-wt #sbName::after{content:'"';color:#9cdcfe;font-weight:normal;font-size:13px}
+body.t-wt #sbName{color:#ce9178;font-weight:normal}
+body.t-wt #sbSub{color:#6a9955;font-size:10px}
+body.t-wt #sbSub::before{content:'// '}
+body.t-wt #pals{counter-reset:ln}
+body.t-wt #pals .grid button{padding:7px 12px;color:#ce9178;font-size:13px}
+body.t-wt #pals .grid button::before{counter-increment:ln;content:counter(ln);display:inline-block;width:26px;text-align:right;margin-right:16px;color:#6e7681}
+body.t-wt #pals .grid button[aria-pressed="true"]{background:#264f78;color:#fff;border-left-color:#264f78}
+body.t-wt #pals .grid button[aria-pressed="true"]::before{color:#fff}
+body.t-wt #pals .gname{text-transform:none;letter-spacing:0;font-style:italic;color:#6a9955;font-size:13px;padding:8px 12px 2px 54px}
+body.t-wt #pals .gname::before{content:'// '}
+body.t-wt .sheetHead b::before{content:'$ ';color:#16c60c}
+body.t-wt #navRow button{background:transparent;border:0;height:34px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9d9d9d;border-radius:0}
+body.t-wt #navRow button::after{content:''}
+body.t-wt #navRow button[aria-expanded="true"],body.t-wt #navRow button[aria-pressed="true"]{color:#fff;background:transparent;box-shadow:inset 0 -1px 0 #3b78ff}
+body.t-wt #controls::after{content:'main   \2713 0  \26a0 0      Ln 12, Col 4   UTF-8   Pixel Cam';display:block;background:#007acc;color:#fff;font-size:11px;padding:5px 10px;margin:0 -12px;font-family:"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace}
+body.t-wt #bottomRow #shoot{border-color:#4ec9b0;color:#4ec9b0}
+body.t-wt #bottomRow #shoot::after{content:'\25b6 Run'}
+body.t-wt #bottomRow{margin-bottom:6px}
+body.t-c64{--bg:#3e31a2;--panel:#3e31a2;--ink:#7869c4;--dim:#a59bdc;--accent:#7869c4;--on:#3e31a2;--edge:#7869c4;--btn:transparent;--fb:#3e31a2;--fi:#7869c4;font-family:"Courier New",Menlo,monospace;font-weight:bold;font-size:14px;background:#3e31a2;border:22px solid #7869c4;border-top-width:26px;text-transform:uppercase}
+body.t-c64 button{border:0;border-radius:0;text-transform:uppercase;box-shadow:none;color:#7869c4}
+body.t-c64 :is(#topBar button,#styleBar button.ar,#backLive){background:transparent}
+body.t-c64 #titleBar{height:auto;display:block;padding:0 4px 6px;background:transparent;color:#7869c4;border:0;white-space:pre;font-size:12px;line-height:15px;text-shadow:none}
+body.t-c64 #titleBar>svg,body.t-c64 #titleBar>span,body.t-c64 #titleBar .cap{display:none}
+body.t-c64 #titleBar::before{content:'    **** PIXEL CAM BASIC V2 ****\A 64K RAM SYSTEM  38911 BASIC BYTES FREE\AREADY.';display:block}
+body.t-c64 #titleBar::after{content:'\2588';color:#7869c4;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+body.t-c64 #topBar button{padding:6px 4px}
+body.t-c64 #topBar button{font-size:11px}
+body.t-c64 #setBtn svg{display:none}
+body.t-c64 #setBtn::before{content:'POKE'}
+body.t-c64 #ver{display:none}
+body.t-c64 #styleBtn{border:0;background:#7869c4;color:#3e31a2}
+body.t-c64 #sbName::before{content:'LOAD"'}
+body.t-c64 #sbName::after{content:'"'}
+body.t-c64 #sbName{font-size:13px;white-space:nowrap}
+body.t-c64 #sbSub{color:#3e31a2}
+body.t-c64 #styleBar button.ar{font-size:0;width:44px}
+body.t-c64 #prevStyle::before{content:'<<';font-size:15px}
+body.t-c64 #nextStyle::before{content:'>>';font-size:15px}
+body.t-c64 #frame{box-shadow:0 0 0 3px #7869c4}
+body.t-c64 :is(#drawer,#adjSheet,#setSheet){border:0;border-top:3px solid #7869c4}
+body.t-c64 .sheetHead{background:#7869c4;color:#3e31a2}
+body.t-c64 #pals{counter-reset:ln}
+body.t-c64 #pals .grid button{padding:4px 10px;color:#7869c4;font-size:14px}
+body.t-c64 #pals .grid button::before{counter-increment:ln 10;content:counter(ln) ' ';margin-right:12px}
+body.t-c64 #pals .grid button[aria-pressed="true"]{background:#7869c4;color:#3e31a2}
+body.t-c64 #pals .gname{text-align:left;text-transform:uppercase;letter-spacing:0;color:#a59bdc;font-size:13px;padding:8px 10px 2px}
+body.t-c64 #pals .gname::before{content:'REM '}
+body.t-c64 input[type=range]::-webkit-slider-runnable-track{height:16px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,#7869c4 0 8px,transparent 8px 10px) 0 0/var(--p,50%) 100% no-repeat,#352b8f}
+body.t-c64 input[type=range]::-webkit-slider-thumb{border-radius:0;width:8px;height:22px;margin-top:-3px;background:#fff;border:0}
+body.t-c64 #navRow{gap:6px;padding:0}
+body.t-c64 #navRow button{background:#7869c4;color:#3e31a2;height:40px;font-size:11px;white-space:nowrap;padding:0 2px}
+body.t-c64 #navRow button:nth-child(1)::before{content:'F1 '}
+body.t-c64 #navRow button:nth-child(2)::before{content:'F3 '}
+body.t-c64 #navRow button:nth-child(3)::before{content:'F5 '}
+body.t-c64 #navRow button:nth-child(4)::before{content:'F7 '}
+body.t-c64 #navRow button[aria-expanded="true"],body.t-c64 #navRow button[aria-pressed="true"]{background:#3e31a2;color:#7869c4;box-shadow:inset 0 0 0 2px #7869c4}
+body.t-c64 #bottomRow #shoot{border:3px solid #7869c4;background:transparent;color:#7869c4;border-radius:0}
+body.t-c64 #bottomRow #shoot::after{content:'SPACE'}
+body.t-c64 button[aria-pressed="true"]{background:#7869c4;color:#3e31a2}
+body.t-c64 #topBar button[aria-pressed="true"]{color:#3e31a2}
 @media (orientation: landscape) and (max-height: 600px) {
   body:is(.t-m7,.t-gem,.t-w31) :is(#stage,#controls){margin:0;border-width:0;box-shadow:none}
   body.t-term #navRow,body.t-w31 #navRow,body.t-cde #navRow{margin:0}
-  body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31) #bottomRow #shoot{width:80px}
+  body:is(.t-m7,.t-gem,.t-cde,.t-term,.t-dos,.t-ami,.t-w31,.t-wt,.t-c64) #bottomRow #shoot{width:80px}
 }
 </style>
 </head>
@@ -495,7 +614,7 @@ body.t-w31 #bottomRow #shoot{border:1px solid #000;box-shadow:inset 1px 1px #fff
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v46</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div id="topBar"><span id="ver">v47</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -601,7 +720,7 @@ body.t-w31 #bottomRow #shoot{border:1px solid #000;box-shadow:inset 1px 1px #fff
   <div class="sheetHead"><b>Settings</b><button id="setDone" aria-pressed="true">Done</button></div>
   <div id="settings">
   <div class="gname">Look of the app</div>
-  <div class="row" id="themes"><button data-theme="dark" aria-pressed="true">Default</button><button data-theme="w95" aria-pressed="false">Windows 95</button><button data-theme="w98" aria-pressed="false">Windows 98</button><button data-theme="xp" aria-pressed="false">Windows XP</button><button data-theme="m7" aria-pressed="false">Mac System 7</button><button data-theme="gem" aria-pressed="false">Atari GEM</button><button data-theme="cde" aria-pressed="false">CDE / Motif</button><button data-theme="term" aria-pressed="false">Green terminal</button><button data-theme="dos" aria-pressed="false">MS-DOS</button><button data-theme="ami" aria-pressed="false">Amiga Workbench</button><button data-theme="w31" aria-pressed="false">Windows 3.1</button></div>
+  <div class="row" id="themes"><button data-theme="dark" aria-pressed="true">Default</button><button data-theme="w95" aria-pressed="false">Windows 95</button><button data-theme="w98" aria-pressed="false">Windows 98</button><button data-theme="xp" aria-pressed="false">Windows XP</button><button data-theme="m7" aria-pressed="false">Mac System 7</button><button data-theme="gem" aria-pressed="false">Atari GEM</button><button data-theme="cde" aria-pressed="false">CDE / Motif</button><button data-theme="term" aria-pressed="false">Green terminal</button><button data-theme="dos" aria-pressed="false">MS-DOS</button><button data-theme="ami" aria-pressed="false">Amiga Workbench</button><button data-theme="w31" aria-pressed="false">Windows 3.1</button><button data-theme="wt" aria-pressed="false">Windows Terminal</button><button data-theme="c64" aria-pressed="false">Commodore 64</button></div>
   <div class="gname">Saving photos</div>
   <div class="row spread"><span class="dim">Save size</span>
     <select id="xscale"><option value="0">Auto (up to 2160 px)</option><option value="1">1x (picture pixels)</option><option value="2">2x</option><option value="4">4x</option><option value="8">8x</option><option value="16">16x</option></select></div>
@@ -852,7 +971,7 @@ document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 1
 const vecColOk = c => typeof c === 'string' && (c in VEC_LINE || c === 'direction' || c === 'picture');
 const unit01 = (v, d) => { v = +v; return v >= 0 && v <= 1 ? v : d; }; // NaN fails the test, so it gives the default
 let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false, vecClassic = SAVED.vclassic === true;
-const THEME_META = { dark: '#0b1220', w95: '#c0c0c0', w98: '#c0c0c0', xp: '#0054e3', m7: '#ffffff', gem: '#00aa00', cde: '#aeb2c3', term: '#000000', dos: '#00aaaa', ami: '#0055aa', w31: '#008080' };
+const THEME_META = { dark: '#0b1220', w95: '#c0c0c0', w98: '#c0c0c0', xp: '#0054e3', m7: '#ffffff', gem: '#00aa00', cde: '#aeb2c3', term: '#000000', dos: '#00aaaa', ami: '#0055aa', w31: '#008080', wt: '#0c0c0c', c64: '#7869c4' };
 let uiTheme = Object.prototype.hasOwnProperty.call(THEME_META, SAVED.theme) ? SAVED.theme : 'dark';
 const xscaleEl = document.getElementById('xscale');
 xscaleEl.value = ['0', '1', '2', '4', '8', '16'].includes(String(SAVED.xs)) ? String(SAVED.xs) : '0';
@@ -3377,7 +3496,7 @@ document.querySelectorAll('#pals .group').forEach(g => { const n = g.querySelect
 // Slider fill (the terminal and MS-DOS bars fill up to the value)
 function syncRanges() { document.querySelectorAll('input[type=range]').forEach(el => el.style.setProperty('--p', ((el.value - el.min) / ((el.max - el.min) || 1) * 100) + '%')); }
 document.addEventListener('input', e => { if (e.target.type === 'range') e.target.style.setProperty('--p', ((e.target.value - e.target.min) / ((e.target.max - e.target.min) || 1) * 100) + '%'); }, true);
-setInterval(() => { if ((uiTheme === 'term' || uiTheme === 'dos') && sheetOpen === 'a') syncRanges(); }, 250);
+setInterval(() => { if ((uiTheme === 'term' || uiTheme === 'dos' || uiTheme === 'wt' || uiTheme === 'c64') && sheetOpen === 'a') syncRanges(); }, 250);
 document.querySelectorAll('#themes button').forEach(t => t.addEventListener('click', () => { uiTheme = t.dataset.theme; applyTheme(); persist(); }));
 applyTheme();
 // Tapping the picture while a sheet is open does the same as Done (a swipe on it still changes the style)
