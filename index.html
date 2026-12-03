@@ -168,7 +168,7 @@ body.sheet-a{--sh:var(--sha)}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v41</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
+  <div id="topBar"><span id="ver">v42</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -264,6 +264,8 @@ body.sheet-a{--sh:var(--sha)}
   <input type="range" id="gam" min="0.5" max="2" step="0.05" value="1">
   <div class="row spread"><span class="dim">Saturation</span><span class="dim" id="satLabel">1.00</span></div>
   <input type="range" id="sat" min="0" max="2" step="0.05" value="1">
+  <div class="row spread"><span class="dim">Save size</span>
+    <select id="xscale"><option value="0">Auto (up to 2160 px)</option><option value="1">1x (picture pixels)</option><option value="2">2x</option><option value="4">4x</option><option value="8">8x</option><option value="16">16x</option></select></div>
   <div class="row"><button id="adjReset">Reset tone</button></div>
   </div>
   </div>
@@ -514,6 +516,9 @@ document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 1
 const vecColOk = c => typeof c === 'string' && (c in VEC_LINE || c === 'direction' || c === 'picture');
 const unit01 = (v, d) => { v = +v; return v >= 0 && v <= 1 ? v : d; }; // NaN fails the test, so it gives the default
 let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false, vecClassic = SAVED.vclassic === true;
+const xscaleEl = document.getElementById('xscale');
+xscaleEl.value = ['0', '1', '2', '4', '8', '16'].includes(String(SAVED.xs)) ? String(SAVED.xs) : '0';
+xscaleEl.addEventListener('change', () => persist());
 const vbbEl = document.getElementById('vbb'), vbresEl = document.getElementById('vbres'), vbaseEl = document.getElementById('vbase');
 // Any style except the vector looks themselves can sit underneath the lines
 const BASE_OK = new Set([...document.querySelectorAll('#pals button')].map(b => b.dataset.pal).filter(p => !isVec(p)));
@@ -535,7 +540,7 @@ function writeSettings() {
     pal, dither, facing, filter: filterName,
     res: resIsAsc ? pxRes : res.value, asc: resIsAsc ? res.value : ascCols,
     charset: asciiSet, aspect: aspectKey,
-    con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, wear: wearEl.value, fault: faultEl.value, fx: fxParams, favs: [...favs],
+    con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, wear: wearEl.value, fault: faultEl.value, xs: xscaleEl.value, fx: fxParams, favs: [...favs],
     vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
   })); } catch (e) {}
 }
@@ -3481,7 +3486,9 @@ function fxRenderTo(W, H) {
 function exportBlob() {
   // Pixel-perfect: the largest whole-number scale that fits 2160 px on the longest side, smoothing off,
   // so every picture pixel is an exact square block of the same size
-  const s = Math.max(1, Math.floor(2160 / Math.max(view.width, view.height)));
+  // A chosen size (1x to 16x) is used as long as the result stays within 8192 px; otherwise the largest whole scale that does
+  const big = Math.max(view.width, view.height), want = +xscaleEl.value;
+  const s = want ? Math.max(1, Math.min(want, Math.floor(8192 / big))) : Math.max(1, Math.floor(2160 / big));
   const out = document.createElement('canvas');
   out.width = view.width * s; out.height = view.height * s;
   const o = out.getContext('2d');
