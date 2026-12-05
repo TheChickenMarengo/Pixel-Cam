@@ -86,7 +86,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .grid,#filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
 .grid button,#filters button{white-space:nowrap;flex:0 0 calc(33.333% - 6px);padding:10px 4px;text-align:center}
 #pals button.fav::before{content:'★ ';color:var(--accent)}
-#vbase{width:100%;font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);padding:10px;border-radius:3px}
+#vbase,#vlayout,#vlstyle,#vhcol{width:100%;font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--edge);padding:10px;border-radius:3px}
 #favBar button.fav::before{content:'★ ';color:var(--accent)}
 #closeStyles{min-width:140px}
 #adjust{display:flex;flex-direction:column;gap:10px}
@@ -614,7 +614,7 @@ body.t-c64 #topBar button[aria-pressed="true"]{color:#3e31a2}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v49</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div id="topBar"><span id="ver">v50</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -684,6 +684,13 @@ body.t-c64 #topBar button[aria-pressed="true"]{color:#3e31a2}
   <input type="range" id="vrows" min="0" max="1" step="0.05" value="0.35">
   <div class="row spread"><span class="dim">Depth</span><span class="dim" id="vdepLabel">0%</span></div>
   <input type="range" id="vdep" min="0" max="1" step="0.05" value="0">
+  <div class="row spread"><span class="dim">Ridge layout</span></div>
+  <select id="vlayout"><option value="rows">Rows</option><option value="rings">Concentric rings</option><option value="spokes">Radial spokes</option><option value="contour">Contour map</option><option value="mesh">Mesh / grid terrain</option></select>
+  <div class="row spread"><span class="dim">Line style</span></div>
+  <select id="vlstyle"><option value="solid">Solid</option><option value="dotted">Dotted</option><option value="dashed">Dashed</option></select>
+  <div class="row spread"><span class="dim">Colour by height</span></div>
+  <select id="vhcol"><option value="off">Off</option><option value="heat">Heat</option><option value="ocean">Ocean</option><option value="neon">Neon</option></select>
+  <div class="row"><button id="vscroll" aria-pressed="false">Scrolling</button></div>
   </div>
   <div class="row"><button id="vdots" aria-pressed="true">Bright dots</button></div>
   <div class="row spread"><span class="dim">Style underneath</span></div>
@@ -971,6 +978,8 @@ document.getElementById('facetLabel').textContent = Math.round(facetEl.value * 1
 const vecColOk = c => typeof c === 'string' && (c in VEC_LINE || c === 'direction' || c === 'picture');
 const unit01 = (v, d) => { v = +v; return v >= 0 && v <= 1 ? v : d; }; // NaN fails the test, so it gives the default
 let vecCol = vecColOk(SAVED.vcol) ? SAVED.vcol : 'white', vecDots = SAVED.vdots !== false, vecClassic = SAVED.vclassic === true;
+const RIDGE_LAYOUTS = ['rows', 'rings', 'spokes', 'contour', 'mesh'], RIDGE_LSTYLES = ['solid', 'dotted', 'dashed'], RIDGE_HCOLS = ['off', 'heat', 'ocean', 'neon'];
+let vecLayout = RIDGE_LAYOUTS.includes(SAVED.vlayout) ? SAVED.vlayout : 'rows', vecLStyle = RIDGE_LSTYLES.includes(SAVED.vlstyle) ? SAVED.vlstyle : 'solid', vecHCol = RIDGE_HCOLS.includes(SAVED.vhcol) ? SAVED.vhcol : 'off', vecScroll = SAVED.vscroll === true;
 const THEME_META = { dark: '#0b1220', w95: '#c0c0c0', w98: '#c0c0c0', xp: '#0054e3', m7: '#ffffff', gem: '#00aa00', cde: '#aeb2c3', term: '#000000', dos: '#00aaaa', ami: '#0055aa', w31: '#008080', wt: '#0c0c0c', c64: '#7869c4' };
 let uiTheme = Object.prototype.hasOwnProperty.call(THEME_META, SAVED.theme) ? SAVED.theme : 'dark';
 const xscaleEl = document.getElementById('xscale');
@@ -998,7 +1007,7 @@ function writeSettings() {
     res: resIsAsc ? pxRes : res.value, asc: resIsAsc ? res.value : ascCols,
     charset: asciiSet, aspect: aspectKey,
     con: conEl.value, bri: briEl.value, sat: satEl.value, gam: gamEl.value, jpg: jpgEl.value, facet: facetEl.value, wear: wearEl.value, fault: faultEl.value, xs: xscaleEl.value, theme: uiTheme, fx: fxParams, favs: [...favs],
-    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
+    vcol: vecCol, vsens: vsensEl.value, vwt: vwtEl.value, vfl: vflEl.value, vtr: vtrEl.value, vdots: vecDots, vclassic: vecClassic, vlayout: vecLayout, vlstyle: vecLStyle, vhcol: vecHCol, vscroll: vecScroll, vbase: vecBase, vbb: vbbEl.value, vbres: vbresEl.value, vls: vlsEl.value, vout: vecOut, vores: voresEl.value, vrows: vrowsEl.value, vdep: vdepEl.value
   })); } catch (e) {}
 }
 // Settings are written after a short pause, so dragging a slider doesn't write on every move
@@ -2657,13 +2666,15 @@ function vecDot(map, col, x, y) {
 }
 const vecRgb = c => 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
 // The beam: a soft wide halo under a thin bright core, added to what is already there so crossings glow brighter
-function vecStroke(ctx, map, wd, halo = true) {
+function vecStroke(ctx, map, wd, halo = true, dash = null) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (dash) ctx.setLineDash(dash);
   for (const e of map.values()) {
     ctx.strokeStyle = vecRgb(e.c);
     if (halo) { ctx.globalAlpha = VEC_ALPHA[e.l] * vecStr * 0.22; ctx.lineWidth = wd * 3.6; ctx.stroke(e.p); }
     ctx.globalAlpha = VEC_ALPHA[e.l] * vecStr; ctx.lineWidth = wd; ctx.stroke(e.p);
   }
+  if (dash) ctx.setLineDash([]);
   ctx.globalAlpha = 1;
 }
 const baseCv = document.createElement('canvas');
@@ -2695,7 +2706,7 @@ function vecFrame(src, sw, sh) {
   const traceDue = (frozen && !cycleOnly) || !vecCache || now - vecTraceAt >= (pal === 'vecr' ? 66 : 28), tick = Math.floor(now / 60);
   cycleOnly = false;
   // Nothing new to show: no new trace, the wobble has not stepped and there is no trail to fade
-  if (!frozen && !traceDue && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
+  if (!frozen && !traceDue && !(pal === 'vecr' && vecScroll) && (vecOut || (tick === vecTick && !(pal !== 'vecr' && +vtrEl.value > 0)))) return;
   vecLast = now; vecTick = tick;
   if (traceDue) { vecTraceAt = now; if (vecBase) vecBaseRender(); }
   if (!vecDraw(src, sw, sh, traceDue)) return;
@@ -2706,6 +2717,154 @@ function vecFrame(src, sw, sh) {
     applyFilter(im.data, filterLut, filterRgb);
     vctx.putImageData(im, 0, 0);
   } else { vctx.globalCompositeOperation = 'copy'; vctx.drawImage(vecBuf, 0, 0); vctx.globalCompositeOperation = 'source-over'; }
+}
+// ---- Ridge variations: colour by height, dotted / dashed lines, rings, spokes, contour map, mesh, scrolling ----
+const VEC_RAMPS = {heat: [[40, 70, 255], [0, 210, 255], [70, 255, 130], [255, 235, 60], [255, 70, 60]], ocean: [[12, 48, 150], [24, 130, 225], [70, 205, 235], [175, 240, 242], [255, 255, 255]], neon: [[130, 50, 255], [255, 50, 205], [255, 125, 65], [255, 230, 85], [125, 255, 230]]};
+const HBANDS = 7, bandCache = {};
+function vecBandCols(name) { // the colour ramp cut into a few bands, so a row is stroked in a few batches
+  if (bandCache[name]) return bandCache[name];
+  const r = VEC_RAMPS[name], out = [];
+  for (let b = 0; b < HBANDS; b++) {
+    const t = (b + 0.5) / HBANDS * (r.length - 1), i = Math.min(r.length - 2, Math.floor(t)), f = t - i;
+    out.push([0, 1, 2].map(k => r[i][k] * (1 - f) + r[i + 1][k] * f));
+  }
+  return bandCache[name] = out;
+}
+// One polyline into the batch: coloured by height (hs is a height per point, or one number), a fixed phosphor, or the picture's own colours
+function addPoly(batch, xs, ys, hs, n, lvl, st) {
+  const get = (key, col) => { let e = batch.get(key); if (!e) { e = {p: new Path2D(), c: col, l: lvl}; batch.set(key, e); } return e.p; };
+  if (st.bands) {
+    const B = HBANDS, h = j => typeof hs === 'number' ? hs : hs[j];
+    let cur = Math.min(B - 1, Math.max(0, (h(0) * B) | 0)), p = get(cur * 4 + lvl, st.bands[cur]);
+    p.moveTo(xs[0], ys[0]);
+    for (let j = 1; j < n; j++) {
+      const b = Math.min(B - 1, Math.max(0, (h(j) * B) | 0));
+      p.lineTo(xs[j], ys[j]);
+      if (b !== cur) { cur = b; p = get(b * 4 + lvl, st.bands[b]); p.moveTo(xs[j], ys[j]); }
+    }
+  } else if (st.fixed) {
+    const p = get(lvl, st.fixed); p.moveTo(xs[0], ys[0]);
+    for (let j = 1; j < n; j++) p.lineTo(xs[j], ys[j]);
+  } else for (let j = 1; j < n; j++) vecAdd(batch, vecColour(st.kind, Math.atan2(ys[j] - ys[j - 1], xs[j] - xs[j - 1]), st.data, st.gw, st.gh, xs[j] / st.sx, ys[j] / st.sy), lvl, xs[j - 1], ys[j - 1], xs[j], ys[j]);
+}
+const levelOf = a => a > 0.82 ? 3 : a > 0.62 ? 2 : a > 0.42 ? 1 : 0;
+function ridgeLum(L, gw, gh, VW, VH, x, y) { // brightness (0 to 1) of the traced picture at a drawn position
+  let fx = x / VW * (gw - 1), fy = y / VH * (gh - 1);
+  fx = fx < 0 ? 0 : fx > gw - 1 ? gw - 1 : fx; fy = fy < 0 ? 0 : fy > gh - 1 ? gh - 1 : fy;
+  const x0 = fx | 0, y0 = fy | 0, x1 = Math.min(gw - 1, x0 + 1), y1 = Math.min(gh - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+  return ((L[y0 * gw + x0] * (1 - tx) + L[y0 * gw + x1] * tx) * (1 - ty) + (L[y1 * gw + x0] * (1 - tx) + L[y1 * gw + x1] * tx) * ty) / 255;
+}
+const CONTOUR_CASES = [[], [[3, 2]], [[2, 1]], [[3, 1]], [[0, 1]], [[0, 3], [1, 2]], [[0, 2]], [[0, 3]], [[0, 3]], [[0, 2]], [[0, 1], [2, 3]], [[0, 1]], [[3, 1]], [[2, 1]], [[3, 2]], []];
+function contourSegs(L, gw, gh, t, kx, ky) { // marching squares: where the brightness crosses level t, as short segments
+  const S = {ax: [], ay: [], bx: [], by: [], ia: [], ib: []};
+  for (let y = 0; y < gh - 1; y++) for (let x = 0; x < gw - 1; x++) {
+    const i = y * gw + x, tl = L[i], tr = L[i + 1], bl = L[i + gw], br = L[i + gw + 1];
+    const c = (tl >= t ? 8 : 0) | (tr >= t ? 4 : 0) | (br >= t ? 2 : 0) | (bl >= t ? 1 : 0);
+    if (c === 0 || c === 15) continue;
+    const pt = e => e === 0 ? [x + (t - tl) / (tr - tl), y, (y * gw + x) * 2] : e === 2 ? [x + (t - bl) / (br - bl), y + 1, ((y + 1) * gw + x) * 2] : e === 3 ? [x, y + (t - tl) / (bl - tl), (y * gw + x) * 2 + 1] : [x + 1, y + (t - tr) / (br - tr), (y * gw + x + 1) * 2 + 1];
+    for (const [e1, e2] of CONTOUR_CASES[c]) {
+      const a = pt(e1), b = pt(e2);
+      S.ax.push(a[0] * kx); S.ay.push(a[1] * ky); S.bx.push(b[0] * kx); S.by.push(b[1] * ky); S.ia.push(a[2]); S.ib.push(b[2]);
+    }
+  }
+  return S;
+}
+function chainSegs(S) { // joins the short segments into long polylines, so dashes and dots run along the whole contour
+  const n = S.ia.length, adj = new Map(), used = new Uint8Array(n), out = [];
+  const link = (id, i) => { const a = adj.get(id); if (a) a.push(i); else adj.set(id, [i]); };
+  for (let i = 0; i < n; i++) { link(S.ia[i], i); link(S.ib[i], i); }
+  const walk = (id, xs, ys) => {
+    for (;;) {
+      const c = adj.get(id); let nx = -1;
+      if (c) for (const k of c) if (!used[k]) { nx = k; break; }
+      if (nx < 0) return;
+      used[nx] = 1;
+      if (S.ia[nx] === id) { xs.push(S.bx[nx]); ys.push(S.by[nx]); id = S.ib[nx]; } else { xs.push(S.ax[nx]); ys.push(S.ay[nx]); id = S.ia[nx]; }
+    }
+  };
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    used[i] = 1;
+    const fx = [S.ax[i], S.bx[i]], fy = [S.ay[i], S.by[i]], bx = [], by = [];
+    walk(S.ib[i], fx, fy); walk(S.ia[i], bx, by);
+    out.push({xs: bx.reverse().concat(fx), ys: by.reverse().concat(fy)});
+  }
+  return out;
+}
+// Rings, spokes and the contour map: lines that follow the picture's brightness without hiding each other
+function ridgeAlt(vctx, R) {
+  const {VW, VH, gw, gh, L, sens, wd, dim, flick, tick, now, wob, r01, st, dash} = R;
+  const batch = new Map(), rel = 1.2 + 3.5 * sens, cx = VW / 2, cy = VH / 2, Rmax = Math.hypot(VW, VH) / 2, TAU = Math.PI * 2;
+  const lum = (x, y) => ridgeLum(L, gw, gh, VW, VH, x, y);
+  if (vecLayout === 'rings') {
+    const Nr = Math.round(8 + 42 * r01), sp = Rmax / Nr, amp = sp * rel * 0.8, M = 240, sPh = vecScroll ? now * 0.0015 : 0, ph = sPh - Math.floor(sPh);
+    const xs = new Float32Array(M + 1), ys = new Float32Array(M + 1), hs = new Float32Array(M + 1);
+    for (let i = 0; i <= Nr; i++) {
+      const rr = (i + ph) * sp;
+      if (rr < 2) continue;
+      for (let j = 0; j <= M; j++) {
+        const th = (j % M) / M * TAU, c = Math.cos(th), s = Math.sin(th), l = lum(cx + rr * c, cy + rr * s), r2 = rr + l * amp;
+        xs[j] = cx + r2 * c + (vhsRand(i * 211 + j, 4, tick) - 0.5) * wob; ys[j] = cy + r2 * s + (vhsRand(i * 211 + j, 7, tick) - 0.5) * wob; hs[j] = l;
+      }
+      const a = (0.6 + 0.4 * (1 - i / Nr)) * dim * (1 - flick * 0.25 * vhsRand(i, 3, tick));
+      addPoly(batch, xs, ys, hs, M + 1, levelOf(a), st);
+    }
+  } else if (vecLayout === 'spokes') {
+    const Ns = Math.round(24 + 96 * r01), P = 120, amp = Math.PI * Rmax / Ns * rel * 0.5, rot = vecScroll ? now * 0.00018 : 0;
+    const xs = new Float32Array(P), ys = new Float32Array(P), hs = new Float32Array(P);
+    for (let i = 0; i < Ns; i++) {
+      const th = i / Ns * TAU + rot, c = Math.cos(th), s = Math.sin(th);
+      for (let k = 0; k < P; k++) {
+        const r = k / (P - 1) * Rmax, bx = cx + r * c, by = cy + r * s, l = lum(bx, by);
+        xs[k] = bx - s * l * amp + (vhsRand(i * 211 + k, 4, tick) - 0.5) * wob; ys[k] = by + c * l * amp + (vhsRand(i * 211 + k, 7, tick) - 0.5) * wob; hs[k] = l;
+      }
+      const a = (0.65 + 0.35 * ((i * 7) % Ns) / Ns) * dim * (1 - flick * 0.25 * vhsRand(i, 3, tick));
+      addPoly(batch, xs, ys, hs, P, levelOf(a), st);
+    }
+  } else { // contour map
+    const K = Math.round(6 + 24 * r01), kx = VW / (gw - 1), ky = VH / (gh - 1), sPh = vecScroll ? now * 0.0004 : 0, ph = sPh - Math.floor(sPh);
+    for (let m = 0; m <= K; m++) {
+      const thr = (m + ph) / K;
+      if (thr < 0.03 || thr > 0.97) continue;
+      const S = contourSegs(L, gw, gh, thr * 255, kx, ky);
+      if (!S.ia.length) continue;
+      const a = (0.55 + 0.45 * thr) * dim * (1 - flick * 0.25 * vhsRand(m, 3, tick)), lvl = levelOf(a);
+      if (dash) for (const ln of chainSegs(S)) addPoly(batch, ln.xs, ln.ys, thr, ln.xs.length, lvl, st);
+      else for (let q = 0; q < S.ia.length; q++) addPoly(batch, [S.ax[q], S.bx[q]], [S.ay[q], S.by[q]], thr, 2, lvl, st);
+    }
+  }
+  vctx.globalCompositeOperation = 'lighter';
+  vecStroke(vctx, batch, wd, true, dash);
+  vctx.globalCompositeOperation = 'source-over';
+}
+// Mesh / grid terrain: the rows plus lines running down through them, a wire landscape that Depth tilts away
+function ridgeMesh(vctx, R) {
+  const {VW, VH, gw, gh, L, sens, wd, dim, flick, tick, now, wob, r01, dep, st, dash} = R;
+  const N = Math.round(10 + 36 * r01), Mc = Math.round(N * 1.5), kz = dep * 3, invFar = 1 / (1 + kz), space = VH / N, rel = 1.2 + 3.5 * sens, topY = 0.05 * dep * VH;
+  const sPh = vecScroll ? now * 0.00008 * N : 0, kB = Math.floor(sPh), ph = sPh - kB, NR = vecScroll ? N + 1 : N;
+  const batch = new Map(), rows = [];
+  for (let i = 0; i < NR; i++) {
+    const u = vecScroll ? (i - ph + 0.5) / N : (i + 0.5) / N;
+    if (u < 0) continue;
+    const cr = vecScroll ? (((kB + i) % N) + N) % N : i, gy = (cr + 0.5) * gh / N, y0 = Math.min(gh - 1, Math.floor(gy)), y1 = Math.min(gh - 1, y0 + 1), ft = gy - y0;
+    const z = 1 + kz * (1 - u), yb = topY + (VH - topY) * (kz < 0.01 ? u : (1 / z - invFar) / (1 - invFar)), sc = Math.pow(1 / z, 0.75), amp = space * rel * sc * (1 + 1.4 * dep);
+    const xs = new Float32Array(gw), ys = new Float32Array(gw), hs = new Float32Array(gw);
+    for (let j = 0; j < gw; j++) {
+      const l = (L[y0 * gw + j] * (1 - ft) + L[y1 * gw + j] * ft) / 255;
+      xs[j] = VW / 2 + (j / (gw - 1) - 0.5) * VW * sc; ys[j] = yb - l * amp + (vhsRand(cr * 211 + j, 4, tick) - 0.5) * wob; hs[j] = l;
+    }
+    const a = (0.6 + 0.4 * Math.min(1, u)) * dim * (1 - flick * 0.25 * vhsRand(cr, 3, tick));
+    rows.push({xs, ys, hs}); addPoly(batch, xs, ys, hs, gw, levelOf(a), st);
+  }
+  const cxs = new Float32Array(rows.length), cys = new Float32Array(rows.length), chs = new Float32Array(rows.length), lv = levelOf(0.7 * dim);
+  for (let c = 0; c <= Mc; c++) {
+    const j = Math.round(c / Mc * (gw - 1));
+    for (let r = 0; r < rows.length; r++) { cxs[r] = rows[r].xs[j]; cys[r] = rows[r].ys[j]; chs[r] = rows[r].hs[j]; }
+    if (rows.length > 1) addPoly(batch, cxs, cys, chs, rows.length, lv, st);
+  }
+  vctx.globalCompositeOperation = 'lighter';
+  vecStroke(vctx, batch, wd, true, dash);
+  vctx.globalCompositeOperation = 'source-over';
 }
 function vecDraw(src, sw, sh, trace) {
   const now = frozen ? frozenNow : performance.now();
@@ -2749,24 +2908,33 @@ function vecDraw(src, sw, sh, trace) {
   const wob = flick * 1.1; // how far each corner wanders, in drawn pixels
   const dim = 1 - flick * 0.14 * vhsRand(1, 9, tick); // the whole picture dims a little together
   const dots = new Map();
+  const hB = vecHCol !== 'off' ? vecBandCols(vecHCol) : null, dash = vecLStyle === 'dotted' ? [0, wd * 3.4] : vecLStyle === 'dashed' ? [wd * 5, wd * 3.2] : null;
+  const polySt = {bands: hB, fixed: VEC_LINE[vecCol], kind: vecCol, data, gw, gh, sx, sy};
+  if (pal === 'vecr' && vecLayout !== 'rows' && vecLayout !== 'mesh') { ridgeAlt(vctx, {VW, VH, gw, gh, L, sens, wd, dim, flick, tick, now, wob, r01: +vrowsEl.value, st: polySt, dash}); return true; }
   if (pal === 'vecr') {
     // Ridge lines: rows of line, each lifted where the picture is bright, nearer rows hiding the ones behind
     // Rows: 14 to 90. Depth tilts the picture into a receding plane: far rows crowd together, narrow and stand lower
     const N = vecClassic ? Math.max(14, Math.min(90, Math.round(cols / 3 * (+vrowsEl.value / 0.35)))) :  // classic: the old count at the slider's default, scaled by the slider
       Math.round(14 + 76 * +vrowsEl.value), dep = vecClassic ? 0 : +vdepEl.value, kz = dep * 3, invFar = 1 / (1 + kz);
     const space = VH / N, rel = 1.2 + 3.5 * sens, topY = 0.05 * dep * VH;
-    for (let i = 0; i < N; i++) {
-      const gy = (i + 0.5) * gh / N, y0 = Math.min(gh - 1, Math.floor(gy)), y1 = Math.min(gh - 1, y0 + 1), ft = gy - y0;
-      const u = (i + 0.5) / N, z = 1 + kz * (1 - u);
+    if (vecLayout === 'mesh') { ridgeMesh(vctx, {VW, VH, gw, gh, L, sens, wd, dim, flick, tick, now, wob, r01: +vrowsEl.value, dep, st: polySt, dash}); return true; }
+    const sPh = vecScroll ? now * 0.00008 * N : 0, kB = Math.floor(sPh), ph = sPh - kB, NR = vecScroll ? N + 1 : N; // scrolling: the picture drifts up through the rows and wraps round
+    for (let i = 0; i < NR; i++) {
+      const u = vecScroll ? (i - ph + 0.5) / N : (i + 0.5) / N;
+      if (u < 0) continue;
+      const cr = vecScroll ? (((kB + i) % N) + N) % N : i, ir = vecScroll ? u * N - 0.5 : i;
+      const gy = (cr + 0.5) * gh / N, y0 = Math.min(gh - 1, Math.floor(gy)), y1 = Math.min(gh - 1, y0 + 1), ft = gy - y0;
+      const z = 1 + kz * (1 - u);
       const yb = topY + (VH - topY) * (kz < 0.01 ? u : (1 / z - invFar) / (1 - invFar)); // rows are evenly spaced in the distance, so they bunch toward the horizon
       const sc = Math.pow(1 / z, 0.75), amp = space * rel * sc * (1 + 1.4 * dep), cx0 = VW / 2;
-      const a = (0.6 + 0.4 * i / (N - 1)) * dim * (1 - flick * 0.25 * vhsRand(i, 3, tick));
+      const a = (0.6 + 0.4 * ir / (N - 1)) * dim * (1 - flick * 0.25 * vhsRand(cr, 3, tick));
       const lvl = a > 0.82 ? 3 : a > 0.62 ? 2 : a > 0.42 ? 1 : 0;
-      const xs = new Float32Array(gw), ys = new Float32Array(gw);
+      const xs = new Float32Array(gw), ys = new Float32Array(gw), hs = hB ? new Float32Array(gw) : null;
       for (let j = 0; j < gw; j++) {
         const lum = (L[y0 * gw + j] * (1 - ft) + L[y1 * gw + j] * ft) / 255;
         xs[j] = cx0 + (j / (gw - 1) - 0.5) * VW * sc;
-        ys[j] = yb - lum * amp + (vhsRand(i * 211 + j, 4, tick) - 0.5) * wob;
+        ys[j] = yb - lum * amp + (vhsRand(cr * 211 + j, 4, tick) - 0.5) * wob;
+        if (hs) hs[j] = lum;
       }
       vctx.globalCompositeOperation = 'source-over'; vctx.fillStyle = '#000';
       vctx.beginPath(); vctx.moveTo(xs[0], VH);
@@ -2779,13 +2947,14 @@ function vecDraw(src, sw, sh, trace) {
         vctx.save(); vctx.clip(); vctx.drawImage(baseCv, 0, y0 * k, baseCv.width, (y1 - y0) * k, 0, y0, VW, y1 - y0); vctx.restore();
       } else vctx.fill();
       const batch = new Map(), fixed = VEC_LINE[vecCol];
-      if (fixed) { // one colour: the row is a single unbroken line, which is far cheaper than a path of separate segments
+      if (hs) addPoly(batch, xs, ys, hs, gw, lvl, polySt); // colour by height
+      else if (fixed) { // one colour: the row is a single unbroken line, which is far cheaper than a path of separate segments
         const rp = new Path2D(); rp.moveTo(xs[0], ys[0]);
         for (let j = 1; j < gw; j++) rp.lineTo(xs[j], ys[j]);
         batch.set(0, {p: rp, c: fixed, l: lvl});
       } else for (let j = 1; j < gw; j++) vecAdd(batch, vecColour(vecCol, Math.atan2(ys[j] - ys[j-1], xs[j] - xs[j-1]), data, gw, gh, j, gy), lvl, xs[j-1], ys[j-1], xs[j], ys[j]);
       vctx.globalCompositeOperation = 'lighter';
-      vecStroke(vctx, batch, wd);
+      vecStroke(vctx, batch, wd, true, dash);
     }
     vctx.globalCompositeOperation = 'source-over';
     return true;
@@ -3542,6 +3711,16 @@ document.querySelectorAll('#vecColours button').forEach(b => b.addEventListener(
 const vclassicBtn = document.getElementById('vclassic');
 vclassicBtn.setAttribute('aria-pressed', String(vecClassic));
 vclassicBtn.addEventListener('click', () => { vecClassic = !vecClassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic)); dirty = true; persist(); });
+const vlayoutEl = document.getElementById('vlayout'), vlstyleEl = document.getElementById('vlstyle'), vhcolEl = document.getElementById('vhcol'), vscrollBtn = document.getElementById('vscroll');
+function setRidgeOpts(l) {
+  vecLayout = l.vlayout; vecLStyle = l.vlstyle; vecHCol = l.vhcol; vecScroll = l.vscroll;
+  vlayoutEl.value = vecLayout; vlstyleEl.value = vecLStyle; vhcolEl.value = vecHCol; vscrollBtn.setAttribute('aria-pressed', String(vecScroll)); dirty = true;
+}
+setRidgeOpts({vlayout: vecLayout, vlstyle: vecLStyle, vhcol: vecHCol, vscroll: vecScroll});
+vlayoutEl.addEventListener('change', () => { vecLayout = vlayoutEl.value; dirty = true; persist(); });
+vlstyleEl.addEventListener('change', () => { vecLStyle = vlstyleEl.value; dirty = true; persist(); });
+vhcolEl.addEventListener('change', () => { vecHCol = vhcolEl.value; dirty = true; persist(); });
+vscrollBtn.addEventListener('click', () => { vecScroll = !vecScroll; vscrollBtn.setAttribute('aria-pressed', String(vecScroll)); dirty = true; persist(); });
 const vdotsBtn = document.getElementById('vdots');
 vdotsBtn.setAttribute('aria-pressed', String(vecDots));
 buildBaseList();
@@ -3565,7 +3744,7 @@ function collectLook() {
   for (const [k] of FX_DEFS) fx[k] = fxParams[k];
   return { pal, dither, filter: filterName, res: resIsAsc ? pxRes : +res.value, asc: resIsAsc ? +res.value : ascCols, charset: asciiSet, aspect: aspectKey,
     con: +conEl.value, bri: +briEl.value, sat: +satEl.value, gam: +gamEl.value, jpg: +jpgEl.value, facet: +facetEl.value, wear: +wearEl.value, fault: +faultEl.value, fx,
-    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vclassic: vecClassic, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value, vls: +vlsEl.value, vout: vecOut, vores: +voresEl.value, vrows: +vrowsEl.value, vdep: +vdepEl.value };
+    vcol: vecCol, vsens: +vsensEl.value, vwt: +vwtEl.value, vfl: +vflEl.value, vtr: +vtrEl.value, vdots: vecDots, vclassic: vecClassic, vlayout: vecLayout, vlstyle: vecLStyle, vhcol: vecHCol, vscroll: vecScroll, vbase: vecBase, vbb: +vbbEl.value, vbres: +vbresEl.value, vls: +vlsEl.value, vout: vecOut, vores: +voresEl.value, vrows: +vrowsEl.value, vdep: +vdepEl.value };
 }
 // Checks a look from storage or from an imported file, and puts every value in range
 function cleanLook(l) {
@@ -3581,7 +3760,7 @@ function cleanLook(l) {
     charset: [...document.querySelectorAll('#charsets button')].some(b => b.dataset.set === l.charset) ? l.charset : 'all',
     aspect: (typeof l.aspect === 'string' && l.aspect in ASPECTS) ? l.aspect : 'original',
     con: num(l.con, 0.5, 2, 1), bri: num(l.bri, -100, 100, 0), sat: num(l.sat, 0, 2, 1), gam: num(l.gam, 0.5, 2, 1), jpg: num(l.jpg, 0, 1, 0), facet: num(l.facet, 0, 1, 0.5), wear: num(l.wear, 0, 1, 0.5), fault: num(l.fault, 0, 1, 0.5), fx,
-    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vclassic: l.vclassic === true, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.85), vbres: num(l.vbres, 0, 1, 0.4), vls: num(l.vls, 0, 1, 0.8), vout: BASE_OK.has(l.vout) ? l.vout : '', vores: num(l.vores, 0, 1, 0.4), vrows: num(l.vrows, 0, 1, 0.35), vdep: num(l.vdep, 0, 1, 0)
+    vcol: vecColOk(l.vcol) ? l.vcol : 'white', vsens: num(l.vsens, 0, 1, 0.5), vwt: num(l.vwt, 0, 1, 0.4), vfl: num(l.vfl, 0, 1, 0.4), vtr: num(l.vtr, 0, 1, 0.3), vdots: l.vdots !== false, vclassic: l.vclassic === true, vlayout: RIDGE_LAYOUTS.includes(l.vlayout) ? l.vlayout : 'rows', vlstyle: RIDGE_LSTYLES.includes(l.vlstyle) ? l.vlstyle : 'solid', vhcol: RIDGE_HCOLS.includes(l.vhcol) ? l.vhcol : 'off', vscroll: l.vscroll === true, vbase: BASE_OK.has(l.vbase) ? l.vbase : '', vbb: num(l.vbb, 0, 1, 0.85), vbres: num(l.vbres, 0, 1, 0.4), vls: num(l.vls, 0, 1, 0.8), vout: BASE_OK.has(l.vout) ? l.vout : '', vores: num(l.vores, 0, 1, 0.4), vrows: num(l.vrows, 0, 1, 0.35), vdep: num(l.vdep, 0, 1, 0)
   };
 }
 // Sets every control to a look, the same way tapping each one would
@@ -3601,7 +3780,7 @@ function applyLook(l) {
   for (const [el, v] of [[conEl, l.con], [briEl, l.bri], [satEl, l.sat], [gamEl, l.gam], [jpgEl, l.jpg], [facetEl, l.facet], [wearEl, l.wear], [faultEl, l.fault]]) { el.value = v; el.dispatchEvent(new Event('input')); }
   fxEls.forEach((el, i) => { el.value = l.fx[FX_DEFS[i][0]]; el.dispatchEvent(new Event('input')); });
   for (const [el, v] of [[vsensEl, l.vsens], [vwtEl, l.vwt], [vflEl, l.vfl], [vtrEl, l.vtr], [vbbEl, l.vbb], [vbresEl, l.vbres], [vlsEl, l.vls], [voresEl, l.vores], [vrowsEl, l.vrows], [vdepEl, l.vdep]]) { el.value = v; el.dispatchEvent(new Event('input')); }
-  setVecCol(l.vcol); setBase(l.vbase); setOut(l.vout); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); vecClassic = l.vclassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic));
+  setVecCol(l.vcol); setBase(l.vbase); setOut(l.vout); vecDots = l.vdots; vdotsBtn.setAttribute('aria-pressed', String(vecDots)); vecClassic = l.vclassic; vclassicBtn.setAttribute('aria-pressed', String(vecClassic)); setRidgeOpts(l);
   if (pal === 'zxr') newZxSeed();
   if (pal === 'zzr' || pal === 'zztwr') newZztSeed();
   renderFavBar();
