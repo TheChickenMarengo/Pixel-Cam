@@ -614,7 +614,7 @@ body.t-c64 #topBar button[aria-pressed="true"]{color:#3e31a2}
   <div id="frame"><canvas id="view"></canvas><canvas id="fx"></canvas></div>
   <div id="msg"></div>
   <div id="styleName"></div>
-  <div id="topBar"><span id="ver">v52</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div id="topBar"><span id="ver">v53</span><button id="gifBtn" aria-label="Save a 3 second GIF">GIF</button><button id="rndBtn">Randomize</button><button id="mutBtn">Mutate</button><button id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div id="styleBar"><button class="ar" id="prevStyle" aria-label="Previous style">‹</button><button id="styleBtn" aria-label="Choose a style"><span id="sbName"></span><span id="sbSub"></span></button><button class="ar" id="nextStyle" aria-label="Next style">›</button></div>
   <button id="backLive" hidden>✕ Back to live</button>
 </div>
@@ -3364,14 +3364,30 @@ async function startCamera() {
     return;
   }
   try {
-    // Ask for exactly the front or back camera; an "ideal" request can be outweighed by the size request and hand back the same lens.
-    // Devices with no facing information (most webcams) refuse "exact", so they fall back to the old request.
-    const want = m => ({ video: { facingMode: m, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
-    let st;
-    try { st = await navigator.mediaDevices.getUserMedia(want({ exact: facing })); }
-    catch (e) {
-      if (e.name !== 'OverconstrainedError' && e.name !== 'NotFoundError' && e.name !== 'ConstraintNotSatisfiedError') throw e;
-      st = await navigator.mediaDevices.getUserMedia(want({ ideal: facing }));
+    // Which lens opens is decided here, not left to the phone: first by the camera's own name ("facing back" / "facing front"),
+    // then by an exact front/back request, then by the old "ideal" request for webcams that report no facing at all.
+    const want = v => ({ video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 1280 } }, v), audio: false });
+    const ask = v => navigator.mediaDevices.getUserMedia(want(v));
+    const kinds = { environment: /back|rear|environment|world/i, user: /front|user|selfie/i };
+    let st = null, why = '';
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.label);
+      const hit = cams.find(d => kinds[facing].test(d.label));
+      if (hit && cams.length > 1) st = await ask({ deviceId: { exact: hit.deviceId } });
+    } catch (e) { why = e.name || 'error'; }
+    if (!st) {
+      try { st = await ask({ facingMode: { exact: facing } }); }
+      catch (e) {
+        if (!['OverconstrainedError', 'NotFoundError', 'ConstraintNotSatisfiedError', 'NotReadableError', 'AbortError'].includes(e.name)) throw e;
+        why = e.name;
+        st = await ask({ facingMode: { ideal: facing } });
+      }
+    }
+    // Trust what actually opened: mirror and Flip follow the real camera, and say so if it is not the one asked for
+    const got = st.getVideoTracks()[0] && st.getVideoTracks()[0].getSettings().facingMode;
+    if (got === 'user' || got === 'environment') {
+      if (got !== facing) showStyleName((facing === 'environment' ? 'Back' : 'Front') + ' camera did not open' + (why ? ' (' + why + ')' : ''), 3500);
+      facing = got;
     }
     if (token !== camToken) { st.getTracks().forEach(t => t.stop()); return; } // a newer call took over while this one waited
     stream = st;
@@ -3386,10 +3402,10 @@ async function startCamera() {
 
 // Briefly names the style on the picture
 let styleNameTimer = 0;
-function showStyleName(text) {
+function showStyleName(text, ms = 1400) {
   const el = document.getElementById('styleName');
   el.textContent = text; el.classList.add('on');
-  clearTimeout(styleNameTimer); styleNameTimer = setTimeout(() => el.classList.remove('on'), 1400);
+  clearTimeout(styleNameTimer); styleNameTimer = setTimeout(() => el.classList.remove('on'), ms);
 }
 // Steps to the next or previous style, through every style in drawer order
 function stepStyle(dir) {
